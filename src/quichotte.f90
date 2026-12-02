@@ -112,6 +112,7 @@ program QUICHOTTE
    !=====================================================================
    write (vfn, '(i0)') order
    open (u_iv, file='Volt_Current_'//trim(vfn)//'.dat', status='replace')
+   write (u_iv, '(a)') '#  V   J_up   J_down   J_total   conv (1 = converged, 0 = not converged)'
    open (u_pop, file='populations.dat', status='replace')
    open (u_spec, file='spectral_function.dat', status='replace')
    per_atom = maxval(atom_norb) .gt. 1

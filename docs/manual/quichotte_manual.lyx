@@ -245,7 +245,11 @@ Quick start
 \end_layout
 
 \begin_layout Verbatim
-git clone https://github.com/Aadik1/Quichotte-and-Sancho.git QUICHOTTE && cd QUICHOTTE
+git clone https://github.com/Aadik1/Quichotte-and-Sancho.git QUICHOTTE
+\end_layout
+
+\begin_layout Verbatim
+cd QUICHOTTE
 \end_layout
 
 \begin_layout Verbatim
@@ -3356,7 +3360,8 @@ Equal-time quantities
 \begin_layout Standard
 \begin_inset Formula 
 \begin{equation}
-\Gl(t{=}0)=\int\!\frac{d\omega}{2\pi}\,\Gl(\omega)\simeq\frac{\Delta\omega}{2\pi}\sum_{k}\Gl(\omega_{k}),\qquad n_{i\sigma}=-i\hbar\,\Gl_{i\sigma,i\sigma}(t{=}0),\qquad\langle S_{\alpha}\rangle_{i}=-\frac{i\hbar^{2}}{2}\Tr_{\sigma}\!\bigl[\sigma_{\alpha}\,\Gl_{ii}(t{=}0)\bigr],
+\begin{gathered}\Gl(t{=}0)=\int\!\frac{d\omega}{2\pi}\,\Gl(\omega)\simeq\frac{\Delta\omega}{2\pi}\sum_{k}\Gl(\omega_{k}),\\
+n_{i\sigma}=-i\hbar\,\Gl_{i\sigma,i\sigma}(t{=}0),\qquad\langle S_{\alpha}\rangle_{i}=-\frac{i\hbar^{2}}{2}\Tr_{\sigma}\!\bigl[\sigma_{\alpha}\,\Gl_{ii}(t{=}0)\bigr],\end{gathered}
 \end{equation}
 
 \end_inset
@@ -4703,6 +4708,16 @@ Voltage sweep and starting guess
 \end_layout
 
 \begin_layout Standard
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:sweep"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
 Voltages run from 
 \begin_inset Flex Code
 status collapsed
@@ -4834,6 +4849,595 @@ continuation = F
 \end_layout
 
 \begin_layout Section
+Padé extrapolation to the full
+\begin_inset space ~
+\end_inset
+
+\begin_inset Formula $U$
+\end_inset
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:pade"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+With 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade = T
+\end_layout
+
+\end_inset
+ a run also estimates the current at the full interaction by extrapolation from weaker interactions: as a check on the self-consistent result, or as an estimate where the SCF at the full 
+\begin_inset Formula $U$
+\end_inset
+ does not converge. Let 
+\begin_inset Formula $J(\xi)$
+\end_inset
+ be a current computed with every 
+\begin_inset Formula $U_{i}$
+\end_inset
+ replaced by 
+\begin_inset Formula $\xi U_{i}$
+\end_inset
+, so that 
+\begin_inset Formula $J(0)$
+\end_inset
+ is the non-interacting current and 
+\begin_inset Formula $J(1)$
+\end_inset
+ the current at the full 
+\begin_inset Formula $U$
+\end_inset
+. The code computes 
+\begin_inset Formula $J(\xi)$
+\end_inset
+ at 
+\begin_inset Formula $\xi_{i}=\xi_{\text{max}}\,i/n_{\xi}$
+\end_inset
+, 
+\begin_inset Formula $i=0,\dots,n_{\xi}$
+\end_inset
+, fits a polynomial in 
+\begin_inset Formula $\xi$
+\end_inset
+, turns it into Padé approximants, and evaluates both at 
+\begin_inset Formula $\xi=1$
+\end_inset
+ (
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+src/pade_obs.f90
+\end_layout
+
+\end_inset
+). The fit is made on the currents themselves, never on 
+\begin_inset Formula $G$
+\end_inset
+ or 
+\begin_inset Formula $\Sigma$
+\end_inset
+.
+\end_layout
+
+\begin_layout Subsection
+Why scaling 
+\begin_inset Formula $U$
+\end_inset
+ is enough
+\end_layout
+
+\begin_layout Standard
+
+\begin_inset Formula $\Sigma^{(1)}$
+\end_inset
+ is linear in 
+\begin_inset Formula $U_{i}$
+\end_inset
+ and 
+\begin_inset Formula $\Sigma^{(2)}$
+\end_inset
+ is proportional to 
+\begin_inset Formula $U_{i}U_{j}$
+\end_inset
+ (Section
+\begin_inset space ~
+\end_inset
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:sigma"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+); nothing else in the self-energies depends on 
+\begin_inset Formula $U$
+\end_inset
+. At 
+\begin_inset Formula $\xi U_{i}$
+\end_inset
+ they become 
+\begin_inset Formula $\xi\Sigma^{(1)}$
+\end_inset
+ and 
+\begin_inset Formula $\xi^{2}\Sigma^{(2)}$
+\end_inset
+, the same as weighting the order-
+\begin_inset Formula $k$
+\end_inset
+ term by 
+\begin_inset Formula $\xi^{k}$
+\end_inset
+, and the SCF then finds the self-consistent 
+\begin_inset Formula $G$
+\end_inset
+ for that interaction. Each sample is therefore an ordinary QUICHOTTE run at 
+\begin_inset Formula $\xi U_{i}$
+\end_inset
+: 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_samples
+\end_layout
+
+\end_inset
+ sets 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+U_site
+\end_layout
+
+\end_inset
+ to 
+\begin_inset Formula $\xi$
+\end_inset
+ times its full value, and restores it afterwards. A 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+hubbard_file
+\end_layout
+
+\end_inset
+ is scaled with it. The active subspace (Section
+\begin_inset space ~
+\end_inset
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:active"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+) is chosen once, from the full 
+\begin_inset Formula $U$
+\end_inset
+, so at 
+\begin_inset Formula $\xi=0$
+\end_inset
+ the interacting orbitals keep their storage and simply get a zero self-energy.
+\end_layout
+
+\begin_layout Subsection
+Fit and Padé approximants
+\end_layout
+
+\begin_layout Standard
+For each voltage and each spin the converged samples are fitted in the least-squares sense (
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+Taylor_expnasion
+\end_layout
+
+\end_inset
+, LAPACK 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+DGELSD
+\end_layout
+
+\end_inset
+) by 
+\begin_inset Formula 
+\begin{equation}
+J(\xi)\simeq\sum_{k=0}^{n}a_{k}\,\xi^{k},\qquad n=\code{pade\_ntaylor},
+\end{equation}
+
+\end_inset
+which needs at least 
+\begin_inset Formula $n+1$
+\end_inset
+ converged samples. The Taylor estimate is this polynomial at 
+\begin_inset Formula $\xi=1$
+\end_inset
+, 
+\begin_inset Formula $\sum_{k}a_{k}$
+\end_inset
+. The Padé approximant 
+\begin_inset Formula $[m/m]$
+\end_inset
+ (
+\begin_inset Formula $m=1,\dots,n/2$
+\end_inset
+) is the ratio of two polynomials of degree 
+\begin_inset Formula $m$
+\end_inset
+
+\begin_inset Formula 
+\begin{equation}
+P_{[m/m]}(\xi)=\frac{A_{0}+A_{1}\xi+\dots+A_{m}\xi^{m}}{1+B_{1}\xi+\dots+B_{m}\xi^{m}}
+\end{equation}
+
+\end_inset
+that agrees with the series up to 
+\begin_inset Formula $\xi^{2m}$
+\end_inset
+. Multiplying by the denominator,
+\begin_inset Formula 
+\begin{equation}
+\Bigl(1+\sum_{i=1}^{m}B_{i}\xi^{i}\Bigr)\sum_{k}a_{k}\xi^{k}-\sum_{l=0}^{m}A_{l}\xi^{l}=\mathcal{O}(\xi^{2m+1}).
+\end{equation}
+
+\end_inset
+The powers 
+\begin_inset Formula $\xi^{m+1},\dots,\xi^{2m}$
+\end_inset
+ contain no 
+\begin_inset Formula $A$
+\end_inset
+, which gives 
+\begin_inset Formula $m$
+\end_inset
+ linear equations for the 
+\begin_inset Formula $B_{i}$
+\end_inset
+, and the powers 
+\begin_inset Formula $\xi^{0},\dots,\xi^{m}$
+\end_inset
+ then give the 
+\begin_inset Formula $A_{l}$
+\end_inset
+:
+\begin_inset Formula 
+\begin{equation}
+\sum_{i=1}^{m}B_{i}\,a_{l-i}=-a_{l}\quad(l=m+1,\dots,2m),\qquad A_{l}=a_{l}+\sum_{i=1}^{l}B_{i}\,a_{l-i}\quad(l=0,\dots,m)
+\end{equation}
+
+\end_inset
+(
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_extrapolation
+\end_layout
+
+\end_inset
+, LAPACK 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+DGESV
+\end_layout
+
+\end_inset
+; 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+interpolate
+\end_layout
+
+\end_inset
+ evaluates the polynomials). 
+\begin_inset Formula $[m/m]$
+\end_inset
+ uses 
+\begin_inset Formula $a_{0},\dots,a_{2m}$
+\end_inset
+; the highest order uses all 
+\begin_inset Formula $n+1$
+\end_inset
+ coefficients, as the Taylor estimate does. Near 
+\begin_inset Formula $\xi=0$
+\end_inset
+ the two agree. At 
+\begin_inset Formula $\xi=1$
+\end_inset
+ a rational function can follow a series that converges slowly or not at all (radius of convergence 
+\begin_inset Formula $\le1$
+\end_inset
+), where a polynomial cannot
+\begin_inset space ~
+\end_inset
+
+\begin_inset CommandInset citation
+LatexCommand cite
+after ""
+key "baker"
+literal "false"
+
+\end_inset
+.
+\end_layout
+
+\begin_layout Standard
+The total current 
+\begin_inset Formula $J=J_{\uparrow}+J_{\downarrow}$
+\end_inset
+ is fitted as an observable of its own. Its Taylor estimate is the sum of the spin estimates (the fit is linear), but its Padé approximants are not: the sum of two 
+\begin_inset Formula $[m/m]$
+\end_inset
+ approximants is a different rational function, of degree 
+\begin_inset Formula $2m$
+\end_inset
+ over 
+\begin_inset Formula $2m$
+\end_inset
+. 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade.dat
+\end_layout
+
+\end_inset
+ gives both; how far they differ at the same order is a check on the Padé values.
+\end_layout
+
+\begin_layout Subsection
+Running
+\end_layout
+
+\begin_layout Standard
+Set 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade = T
+\end_layout
+
+\end_inset
+ and, if needed, 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_xi_max
+\end_layout
+
+\end_inset
+, 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_n_xi
+\end_layout
+
+\end_inset
+ and 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_ntaylor
+\end_layout
+
+\end_inset
+ (Section
+\begin_inset space ~
+\end_inset
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:input"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+). The run then sweeps the voltages 
+\begin_inset Formula $n_{\xi}+1$
+\end_inset
+ times, at 
+\begin_inset Formula $\xi_{0},\dots,\xi_{n_{\xi}}$
+\end_inset
+, before the normal sweep. Each of these sweeps starts the SCF from 
+\begin_inset Formula $G_{0}$
+\end_inset
+ at its first voltage, as a separate run would, and continues as in Section
+\begin_inset space ~
+\end_inset
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:sweep"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+. The normal sweep is then the direct calculation at the full 
+\begin_inset Formula $U$
+\end_inset
+: 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+Volt_Current
+\end_layout
+
+\end_inset
+ and every other file come from it, as without 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade
+\end_layout
+
+\end_inset
+, and so does the exit code. Samples whose SCF did not converge are reported and left out of the fits; a voltage with fewer than 
+\begin_inset Formula $n+1$
+\end_inset
+ converged samples gets the largest double-precision number (about 
+\begin_inset Formula $1.8\times10^{308}$
+\end_inset
+) in place of every estimate. The cost is that of 
+\begin_inset Formula $n_{\xi}+2$
+\end_inset
+ sweeps (23 with the defaults); the fits take microseconds. The samples run one after another in the same job.
+\end_layout
+
+\begin_layout Subsection
+Accuracy
+\end_layout
+
+\begin_layout Standard
+Compare the estimates with the direct current in 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade.dat
+\end_layout
+
+\end_inset
+, at every voltage where that converged. Errors have two sources. 
+\end_layout
+
+\begin_layout Itemize
+\series bold
+Truncation
+\series default
+: the series may converge slowly at 
+\begin_inset Formula $\xi=1$
+\end_inset
+, which is what the Padé approximants are meant to handle.
+\end_layout
+
+\begin_layout Itemize
+\series bold
+Noise
+\series default
+: every sample carries the SCF error, of order 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+tolf
+\end_layout
+
+\end_inset
+. The fit amplifies it in 
+\begin_inset Formula $a_{k}$
+\end_inset
+ by a factor that grows roughly as 
+\begin_inset Formula $(4/\xi_{\text{max}})^{k}$
+\end_inset
+, and evaluating outside the sampled window 
+\begin_inset Formula $[0,\xi_{\text{max}}]$
+\end_inset
+ amplifies it again. Noisy 
+\begin_inset Formula $a_{k}$
+\end_inset
+ move the poles and zeros of the Padé approximants, so that successive orders scatter instead of converging. Use a tight 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+tolf
+\end_layout
+
+\end_inset
+, a wide window, and no higher 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_ntaylor
+\end_layout
+
+\end_inset
+ than needed.
+\end_layout
+
+\begin_layout Standard
+On the 4-site order-2 test case (
+\begin_inset Formula $U=0.8$
+\end_inset
+
+\begin_inset space ~
+\end_inset
+eV, 
+\begin_inset Formula $\xi_{\text{max}}=0.5$
+\end_inset
+, 
+\begin_inset Formula $n=6$
+\end_inset
+, default 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+tolf
+\end_layout
+
+\end_inset
+) the estimates differ from the direct current by up to 40% at 
+\begin_inset Formula $|V|=0.5$
+\end_inset
+
+\begin_inset space ~
+\end_inset
+V, and 
+\begin_inset Formula $[1/1]$
+\end_inset
+, 
+\begin_inset Formula $[2/2]$
+\end_inset
+, 
+\begin_inset Formula $[3/3]$
+\end_inset
+ do not converge: the method is not yet validated.
+\end_layout
+
+\begin_layout Section
 Input reference:
  
 \family typewriter
@@ -4930,7 +5534,7 @@ inputSOC.dat
 \end_inset
 
  (the old name).
- Old key names (third column) are still accepted.
+ Old key names (given with the meaning) are still accepted.
  
 \begin_inset Flex Code
 status collapsed
@@ -4946,11 +5550,10 @@ examples/helix_4x2_order2/input.dat
 
 \begin_layout Standard
 \begin_inset Tabular
-<lyxtabular version="3" rows="45" columns="4">
+<lyxtabular version="3" rows="49" columns="3">
 <features booktabs="true" islongtable="true" longtabularalignment="center">
 <column alignment="none" valignment="top" special=">{\ttfamily}l">
-<column alignment="left" valignment="top">
-<column alignment="left" valignment="top">
+<column alignment="left" valignment="top" width="2.4cm">
 <column alignment="none" valignment="top" width="7.2cm">
 <row endhead="true">
 <cell alignment="none" valignment="top" topline="true" usebox="none">
@@ -4967,15 +5570,6 @@ key
 
 \begin_layout Plain Layout
 default 
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" topline="true" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-old name 
 \end_layout
 
 \end_inset
@@ -5011,15 +5605,6 @@ required
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" topline="true" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" topline="true" usebox="none">
 \begin_inset Text
 
@@ -5047,15 +5632,6 @@ T
 
 \begin_layout Plain Layout
 required 
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
 \end_layout
 
 \end_inset
@@ -5089,15 +5665,6 @@ required
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" usebox="none">
 \begin_inset Text
 
@@ -5127,15 +5694,6 @@ hamiltonian
 
 \begin_layout Plain Layout
 helix
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
 \end_layout
 
 \end_inset
@@ -5262,15 +5820,6 @@ molecule.xyz
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" usebox="none">
 \begin_inset Text
 
@@ -5316,15 +5865,6 @@ ham_file
 
 \begin_layout Plain Layout
 see meaning
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
 \end_layout
 
 \end_inset
@@ -5398,15 +5938,6 @@ oversqr.dat
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" usebox="none">
 \begin_inset Text
 
@@ -5442,15 +5973,6 @@ max_angular_momentum
 
 \begin_layout Plain Layout
 dftb_hs
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
 \end_layout
 
 \end_inset
@@ -5494,15 +6016,6 @@ none
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" usebox="none">
 \begin_inset Text
 
@@ -5538,15 +6051,6 @@ soc_form
 
 \begin_layout Plain Layout
 dual
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
 \end_layout
 
 \end_inset
@@ -5608,15 +6112,6 @@ F
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" usebox="none">
 \begin_inset Text
 
@@ -5660,15 +6155,6 @@ from model
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" usebox="none">
 \begin_inset Text
 
@@ -5694,15 +6180,6 @@ N_ions
 
 \begin_layout Plain Layout
 helix only 
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
 \end_layout
 
 \end_inset
@@ -5740,15 +6217,6 @@ helix only
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" usebox="none">
 \begin_inset Text
 
@@ -5774,15 +6242,6 @@ hel_length
 
 \begin_layout Plain Layout
 helix only 
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
 \end_layout
 
 \end_inset
@@ -5820,15 +6279,6 @@ helix, peptide
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" usebox="none">
 \begin_inset Text
 
@@ -5857,15 +6307,6 @@ hand
 
 \begin_layout Plain Layout
 helix (peptide: 1) 
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
 \end_layout
 
 \end_inset
@@ -5903,15 +6344,6 @@ pep_twist
 
 \begin_layout Plain Layout
 100
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
 \end_layout
 
 \end_inset
@@ -5960,15 +6392,6 @@ pep_rise
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" usebox="none">
 \begin_inset Text
 
@@ -5998,15 +6421,6 @@ hop_range
 
 \begin_layout Plain Layout
 1
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
 \end_layout
 
 \end_inset
@@ -6066,15 +6480,6 @@ hop_decay
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" usebox="none">
 \begin_inset Text
 
@@ -6112,15 +6517,6 @@ soc_model
 
 \begin_layout Plain Layout
 radial
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
 \end_layout
 
 \end_inset
@@ -6182,15 +6578,6 @@ dipole_ramp
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" usebox="none">
 \begin_inset Text
 
@@ -6224,15 +6611,6 @@ required (not DFTB)
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" usebox="none">
 \begin_inset Text
 
@@ -6262,15 +6640,6 @@ t_hop
 
 \begin_layout Plain Layout
 required (not DFTB) 
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
 \end_layout
 
 \end_inset
@@ -6312,15 +6681,6 @@ helix, peptide, xyz
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" usebox="none">
 \begin_inset Text
 
@@ -6358,24 +6718,6 @@ required
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-\begin_inset Flex Code
-status collapsed
-
-\begin_layout Plain Layout
-Hubbard
-\end_layout
-
-\end_inset
-
- 
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" usebox="none">
 \begin_inset Text
 
@@ -6385,6 +6727,16 @@ uniform
 \end_inset
 
  [eV] 
+ (old name 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+Hubbard
+\end_layout
+
+\end_inset
+)
 \end_layout
 
 \end_inset
@@ -6405,15 +6757,6 @@ hubbard_file
 
 \begin_layout Plain Layout
 none 
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
 \end_layout
 
 \end_inset
@@ -6465,15 +6808,6 @@ required
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" usebox="none">
 \begin_inset Text
 
@@ -6501,15 +6835,6 @@ GammaL_up
 
 \begin_layout Plain Layout
 required 
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
 \end_layout
 
 \end_inset
@@ -6546,15 +6871,6 @@ required
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" usebox="none">
 \begin_inset Text
 
@@ -6587,24 +6903,6 @@ required
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-\begin_inset Flex Code
-status collapsed
-
-\begin_layout Plain Layout
-GammaR_both
-\end_layout
-
-\end_inset
-
- 
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" usebox="none">
 \begin_inset Text
 
@@ -6614,6 +6912,16 @@ GammaR_both
 
 ,
  both spins [eV] 
+ (old name 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+GammaR_both
+\end_layout
+
+\end_inset
+)
 \end_layout
 
 \end_inset
@@ -6634,15 +6942,6 @@ lead_left_atoms
 
 \begin_layout Plain Layout
 first atom
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
 \end_layout
 
 \end_inset
@@ -6706,15 +7005,6 @@ last atom
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" usebox="none">
 \begin_inset Text
 
@@ -6741,15 +7031,6 @@ dw,
 
 \begin_layout Plain Layout
 required 
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
 \end_layout
 
 \end_inset
@@ -6787,15 +7068,6 @@ required
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" usebox="none">
 \begin_inset Text
 
@@ -6829,24 +7101,6 @@ alpha_mix
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-\begin_inset Flex Code
-status collapsed
-
-\begin_layout Plain Layout
-pulay
-\end_layout
-
-\end_inset
-
- 
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" usebox="none">
 \begin_inset Text
 
@@ -6856,6 +7110,16 @@ Broyden linear-mixing weight
 \end_inset
 
  
+ (old name 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pulay
+\end_layout
+
+\end_inset
+)
 \end_layout
 
 \end_inset
@@ -6876,15 +7140,6 @@ nhist
 
 \begin_layout Plain Layout
 16 
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
 \end_layout
 
 \end_inset
@@ -6918,15 +7173,6 @@ maxscf
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" usebox="none">
 \begin_inset Text
 
@@ -6955,15 +7201,6 @@ tolf
 \end_inset
 
  
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
 \end_layout
 
 \end_inset
@@ -7005,15 +7242,6 @@ tolf_order1
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
-\end_layout
-
-\end_inset
-</cell>
 <cell alignment="none" valignment="top" usebox="none">
 \begin_inset Text
 
@@ -7039,15 +7267,6 @@ broyden_single_precision
 
 \begin_layout Plain Layout
 T
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
 \end_layout
 
 \end_inset
@@ -7081,11 +7300,31 @@ T
 
 \end_inset
 </cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+start each voltage from the previous one 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+pade 
+\end_layout
+
+\end_inset
+</cell>
 <cell alignment="left" valignment="top" usebox="none">
 \begin_inset Text
 
 \begin_layout Plain Layout
-
+F 
 \end_layout
 
 \end_inset
@@ -7094,7 +7333,164 @@ T
 \begin_inset Text
 
 \begin_layout Plain Layout
-start each voltage from the previous one 
+extrapolate the current to the full 
+\begin_inset Formula $U$
+\end_inset
+ from runs at 
+\begin_inset Formula $\xi U$
+\end_inset
+ (Section
+\begin_inset space ~
+\end_inset
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:pade"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+)
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+pade_xi_max 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.5 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+samples at 
+\begin_inset Formula $\xi\in[0,$
+\end_inset
+
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_xi_max
+\end_layout
+
+\end_inset
+
+\begin_inset Formula $]$
+\end_inset
+
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+pade_n_xi 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+20 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+number of intervals: 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_n_xi
+\end_layout
+
+\end_inset
+
+\begin_inset Formula $+1$
+\end_inset
+ samples (
+\begin_inset Formula $\ge$
+\end_inset
+
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_ntaylor
+\end_layout
+
+\end_inset
+)
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+pade_ntaylor 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+6 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+degree 
+\begin_inset Formula $n$
+\end_inset
+ of the fit (
+\begin_inset Formula $\ge2$
+\end_inset
+); Padé 
+\begin_inset Formula $[m/m]$
+\end_inset
+ for 
+\begin_inset Formula $m=1,\dots,n/2$
+\end_inset
+
 \end_layout
 
 \end_inset
@@ -7115,15 +7511,6 @@ restart
 
 \begin_layout Plain Layout
 F 
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" bottomline="true" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-
 \end_layout
 
 \end_inset
@@ -7299,7 +7686,7 @@ name "sec:output"
 
 \begin_layout Standard
 \begin_inset Tabular
-<lyxtabular version="3" rows="10" columns="2">
+<lyxtabular version="3" rows="13" columns="2">
 <features booktabs="true" islongtable="true" longtabularalignment="center">
 <column alignment="none" valignment="top" special=">{\ttfamily}p{5.0cm}">
 <column alignment="none" valignment="top" width="10.2cm">
@@ -7664,6 +8051,163 @@ hamiltonian = peptide
 </cell>
 </row>
 <row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+pade_samples.dat 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade = T
+\end_layout
+
+\end_inset
+: one line per sample and voltage: 
+\begin_inset Formula $\xi$
+\end_inset
+, 
+\begin_inset Formula $V$
+\end_inset
+, 
+\begin_inset Formula $J_{\uparrow}$
+\end_inset
+, 
+\begin_inset Formula $J_{\downarrow}$
+\end_inset
+, converged (1/0)
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+pade.dat 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade = T
+\end_layout
+
+\end_inset
+: one line per voltage: 
+\begin_inset Formula $V$
+\end_inset
+, number of samples used, then for 
+\begin_inset Formula $J_{\uparrow}$
+\end_inset
+: direct, converged (1/0), Taylor, Padé 
+\begin_inset Formula $[m/m]$
+\end_inset
+; for 
+\begin_inset Formula $J_{\downarrow}$
+\end_inset
+ and for 
+\begin_inset Formula $J$
+\end_inset
+: direct, Taylor, Padé 
+\begin_inset Formula $[m/m]$
+\end_inset
+; then 
+\begin_inset Formula $J_{\uparrow}+J_{\downarrow}$
+\end_inset
+ of the spin Padé 
+\begin_inset Formula $[m/m]$
+\end_inset
+. Estimates at 
+\begin_inset Formula $\xi=1$
+\end_inset
+, 
+\begin_inset Formula $m=1,\dots,n/2$
+\end_inset
+; the header names every column (Section
+\begin_inset space ~
+\end_inset
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:pade"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+)
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+taylor_coeffs.dat 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade = T
+\end_layout
+
+\end_inset
+: 
+\begin_inset Formula $V$
+\end_inset
+, observable (1 = 
+\begin_inset Formula $J_{\uparrow}$
+\end_inset
+, 2 = 
+\begin_inset Formula $J_{\downarrow}$
+\end_inset
+, 3 = 
+\begin_inset Formula $J$
+\end_inset
+), 
+\begin_inset Formula $a_{0},\dots,a_{n}$
+\end_inset
+
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
 <cell alignment="none" valignment="top" bottomline="true" usebox="none">
 \begin_inset Text
 
@@ -7721,6 +8265,32 @@ Exit codes.
 \begin_inset Formula $=0$
 \end_inset
 
+).
+ With 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade = T
+\end_layout
+
+\end_inset
+ only the full-
+\begin_inset Formula $U$
+\end_inset
+ sweep counts (Section
+\begin_inset space ~
+\end_inset
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:pade"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
 ).
 \end_layout
 
@@ -9385,7 +9955,7 @@ Code structure
 
 \size small
 \begin_inset Tabular
-<lyxtabular version="3" rows="14" columns="3">
+<lyxtabular version="3" rows="16" columns="3">
 <features booktabs="true" islongtable="true" longtabularalignment="center">
 <column alignment="none" valignment="top" special=">{\ttfamily}p{4.8cm}">
 <column alignment="none" valignment="top" special=">{\ttfamily}p{3.3cm}">
@@ -9780,6 +10350,128 @@ input.dat
 \end_inset
 
 , Hamiltonian printout
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\size small
+src/pade_obs.f90 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\size small
+PadeObs 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\size small
+Padé extrapolation: 
+\begin_inset Formula $\xi$
+\end_inset
+ samples, fits, 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade.dat
+\end_layout
+
+\end_inset
+ (Section
+\begin_inset space ~
+\end_inset
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:pade"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+)
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\size small
+src/pade_routines.f90 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\size small
+(no module) 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\size small
+polynomial fit and Padé coefficients: 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+Taylor_expnasion
+\end_layout
+
+\end_inset
+, 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_extrapolation
+\end_layout
+
+\end_inset
+, 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+interpolate
+\end_layout
+
+\end_inset
+
 \end_layout
 
 \end_inset
@@ -10228,6 +10920,49 @@ status collapsed
 \end_inset
 
 
+\end_layout
+
+\begin_layout Standard
+With 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade = T
+\end_layout
+
+\end_inset
+, 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_samples
+\end_layout
+
+\end_inset
+ runs the same voltage loop for every 
+\begin_inset Formula $\xi$
+\end_inset
+ sample before it, 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_store_direct
+\end_layout
+
+\end_inset
+ keeps the currents of the normal loop, and 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_write
+\end_layout
+
+\end_inset
+ fits and writes the estimates after it.
 \end_layout
 
 \begin_layout Paragraph
@@ -11210,6 +11945,176 @@ make debug
  and should pass the same tests.
 \end_layout
 
+\begin_layout Standard
+
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+make test-pade
+\end_layout
+
+\end_inset
+ builds and runs 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+tests/pade_unit.f90
+\end_layout
+
+\end_inset
+, which checks the fitting routines on cases worked by hand (
+\begin_inset Formula $e^{x}$
+\end_inset
+ 
+\begin_inset Formula $[1/1]$
+\end_inset
+, 
+\begin_inset Formula $\ln(1+x)$
+\end_inset
+ 
+\begin_inset Formula $[2/2]$
+\end_inset
+ and its value 
+\begin_inset Formula $9/13$
+\end_inset
+ at 
+\begin_inset Formula $x=1$
+\end_inset
+, a cubic recovered by the fit), and then 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+tests/pade/run_pade_tests.sh
+\end_layout
+
+\end_inset
+ with three cases:
+\end_layout
+
+\begin_layout Itemize
+
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+order2_pade
+\end_layout
+
+\end_inset
+: the 105 samples of a 4-site helix at 
+\begin_inset Formula $U=0.8$
+\end_inset
+
+\begin_inset space ~
+\end_inset
+eV against separate runs of the code with 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+U_int
+\end_layout
+
+\end_inset
+ 
+\begin_inset Formula $=\xi U$
+\end_inset
+, and the full-
+\begin_inset Formula $U$
+\end_inset
+ sweep against the direct run;
+\end_layout
+
+\begin_layout Itemize
+
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+U0_pade
+\end_layout
+
+\end_inset
+: at 
+\begin_inset Formula $U=0$
+\end_inset
+ every sample is the same, so every estimate must equal the direct current;
+\end_layout
+
+\begin_layout Itemize
+
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+siteU_pade
+\end_layout
+
+\end_inset
+: site-dependent 
+\begin_inset Formula $U$
+\end_inset
+; the 
+\begin_inset Formula $\xi=1$
+\end_inset
+ and 
+\begin_inset Formula $\xi=0.5$
+\end_inset
+ samples against runs with the 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+hubbard_file
+\end_layout
+
+\end_inset
+ values and with every value halved.
+\end_layout
+
+\begin_layout Standard
+The Padé values themselves are only printed, not tested: the fit amplifies round-off differences between machines far beyond any useful tolerance. The two reference files of 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+siteU_pade
+\end_layout
+
+\end_inset
+ are called 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+Volt_Current_*.dat
+\end_layout
+
+\end_inset
+, which 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+.gitignore
+\end_layout
+
+\end_inset
+ excludes, so add them with 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+git add -f
+\end_layout
+
+\end_inset
+.
+\end_layout
+
 \begin_layout Paragraph
 Validation history.
 \end_layout
@@ -11286,6 +12191,46 @@ populations_atoms.dat
 \end_inset
 
 .
+\end_layout
+
+\begin_layout Standard
+With 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade = F
+\end_layout
+
+\end_inset
+ the Padé option (December 2026) leaves every output of the regression cases bit-for-bit unchanged. With 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade = T
+\end_layout
+
+\end_inset
+ its samples equal separate runs of the code with 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+U_int
+\end_layout
+
+\end_inset
+ 
+\begin_inset Formula $=\xi U$
+\end_inset
+ to 
+\begin_inset Formula $6\times10^{-17}$
+\end_inset
+, and its estimates agree with those of an external post-processor built from the same routines to 
+\begin_inset Formula $10^{-10}$
+\end_inset
+ (relative).
 \end_layout
 
 \begin_layout Section
@@ -11414,6 +12359,32 @@ dftb_hs
  is evaluated in the Löwdin orbitals.
 \end_layout
 
+\begin_layout Itemize
+Padé extrapolation (
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade = T
+\end_layout
+
+\end_inset
+): diagonal approximants from a least-squares polynomial fit, evaluated outside the sampled window; noise in the samples is strongly amplified, and the method is not yet validated (Section
+\begin_inset space ~
+\end_inset
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:pade"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+).
+\end_layout
+
 
 \begin_layout Bibliography
 \begin_inset CommandInset bibitem
@@ -11522,6 +12493,21 @@ M. Frigo and S. G. Johnson, Proc. IEEE
 93
 \series default
 , 216 (2005).
+\end_layout
+
+\begin_layout Bibliography
+\begin_inset CommandInset bibitem
+LatexCommand bibitem
+key "baker"
+literal "false"
+
+\end_inset
+
+G. A. Baker, Jr. and P. Graves-Morris, 
+\emph on
+Padé Approximants
+\emph default
+, 2nd ed., Encyclopedia of Mathematics and its Applications 59 (Cambridge University Press, 1996).
 \end_layout
 
 \begin_layout Bibliography

@@ -16,6 +16,7 @@ module InputOutput
    use Hamiltonian, only: H, xyz_site_count, dftb_blocks_scan, read_xyz_elements
    use GreenFunctions, only: U_site, Ev, Eigenvec, GammaL, GammaR
    use SCF, only: alpha_mix, nhist, maxscf, tolf, tolf_order1, continuation, broyden_single_precision
+   use PadeObs, only: pade, pade_xi_max, pade_n_xi, pade_ntaylor
    implicit none
    private
    public :: read_input, setup_hubbard, setup_leads, write_hamiltonian_info
@@ -114,6 +115,11 @@ contains
       call input_get('broyden_single_precision', broyden_single_precision, default=.true.)
       call input_get('continuation', continuation, default=.true.)
       call input_get('restart', restart_unused, default=.false.)   !...old key, not used
+      !...Pade extrapolation of the current to the full U (src/pade_obs.f90)
+      call input_get('pade', pade, default=.false.)
+      call input_get('pade_xi_max', pade_xi_max, default=0.5d0)
+      call input_get('pade_n_xi', pade_n_xi, default=20)
+      call input_get('pade_ntaylor', pade_ntaylor, default=6)
       call input_finish()
 
       !...number of sites: from the helix, from the xyz file, or the key N_sites
@@ -419,6 +425,11 @@ contains
       if (maxscf .lt. 1) call complain('maxscf must be >= 1')
       if (tolf .le. 0.d0) call complain('tolf must be > 0')
       if (tolf_order1 .le. 0.d0) call complain('tolf_order1 must be > 0')
+      if (pade) then
+         if (pade_xi_max .le. 0.d0) call complain('pade_xi_max must be > 0')
+         if (pade_ntaylor .lt. 2) call complain('pade_ntaylor must be >= 2 (Pade [1/1] needs a_0, a_1, a_2)')
+         if (pade_n_xi .lt. pade_ntaylor) call complain('pade_n_xi must be >= pade_ntaylor (need ntaylor+1 samples)')
+      end if
       if (bad) stop 1
 
    contains

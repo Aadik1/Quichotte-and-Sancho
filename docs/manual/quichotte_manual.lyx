@@ -259,7 +259,7 @@ make            # builds bin/quichotte.x (needs gfortran,
 \end_layout
 
 \begin_layout Verbatim
-make test       # 14 regression tests,
+make test       # 15 regression tests,
  a few seconds;
  all must PASS
 \end_layout
@@ -417,7 +417,7 @@ Build requirements.
 \begin_layout Standard
 \align center
 \begin_inset Tabular
-<lyxtabular version="3" rows="5" columns="3">
+<lyxtabular version="3" rows="4" columns="3">
 <features booktabs="true" tabularvalignment="middle">
 <column alignment="left" valignment="top">
 <column alignment="left" valignment="top">
@@ -568,7 +568,7 @@ libfftw3-dev
 </cell>
 </row>
 <row>
-<cell alignment="left" valignment="top" usebox="none">
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
 \begin_inset Text
 
 \begin_layout Plain Layout
@@ -577,7 +577,7 @@ KCL CREATE
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
 \begin_inset Text
 
 \begin_layout Plain Layout
@@ -595,7 +595,7 @@ make PLATFORM=create
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
 \begin_inset Text
 
 \begin_layout Plain Layout
@@ -604,53 +604,6 @@ status collapsed
 
 \begin_layout Plain Layout
 source hpc/create/modules.sh
-\end_layout
-
-\end_inset
-
- 
-\end_layout
-
-\end_inset
-</cell>
-</row>
-<row>
-<cell alignment="left" valignment="top" bottomline="true" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-ARCHER2 
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" bottomline="true" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-\begin_inset Flex Code
-status collapsed
-
-\begin_layout Plain Layout
-make PLATFORM=archer2
-\end_layout
-
-\end_inset
-
- 
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" bottomline="true" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-\begin_inset Flex Code
-status collapsed
-
-\begin_layout Plain Layout
-source hpc/archer2/modules.sh
 \end_layout
 
 \end_inset
@@ -3116,7 +3069,7 @@ Energy grid
 All functions of energy are stored on the uniform grid 
 \begin_inset Formula 
 \begin{equation}
-\hbar\omega_{k}=\hbar\omega_{\text{init}}+k\,\delta,\qquad k=1,\dots,N_{\omega},\qquad\hbar\omega_{\text{init}}=\epsilon_{\text{min}}-\code{dw},\qquad N_{\omega}=\Bigl\lfloor\frac{\epsilon_{\text{max}}+\code{up}-\hbar\omega_{\text{init}}}{\delta}\Bigr\rfloor,
+\hbar\omega_{k}=\hbar\omega_{\text{init}}+k\,\delta,\quad k=1,\dots,N_{\omega},\quad\hbar\omega_{\text{init}}=\epsilon_{\text{min}}-\code{dw},\quad N_{\omega}=\Bigl\lfloor\frac{\epsilon_{\text{max}}+\code{up}+U_{\text{max}}-\hbar\omega_{\text{init}}}{\delta}\Bigr\rfloor,
 \end{equation}
 
 \end_inset
@@ -3181,6 +3134,56 @@ nolink "false"
 \end_inset
 
  warns if spectral weight is missing).
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula $\epsilon_{\text{min,max}}$
+\end_inset
+ do not include the interaction. At 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+order
+\end_layout
+
+\end_inset
+
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\ge1$
+\end_inset
+ the largest 
+\begin_inset Formula $U_{i}$
+\end_inset
+, 
+\begin_inset Formula $U_{\text{max}}$
+\end_inset
+, is therefore added to the top of the grid and, if some 
+\begin_inset Formula $U_{i}$
+\end_inset
+ is negative, the lowest one to 
+\begin_inset Formula $\hbar\omega_{\text{init}}$
+\end_inset
+; at 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+order
+\end_layout
+
+\end_inset
+
+\begin_inset space ~
+\end_inset
+
+= 0 nothing is added (
+\begin_inset Formula $U_{\text{max}}=0$
+\end_inset
+).
 \end_layout
 
 \begin_layout Standard
@@ -4874,14 +4877,20 @@ With
 status collapsed
 
 \begin_layout Plain Layout
+pade_search = T
+\end_layout
+
+\end_inset
+ or 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
 pade = T
 \end_layout
 
 \end_inset
- a run also estimates the current at the full interaction by extrapolation from weaker interactions: as a check on the self-consistent result, or as an estimate where the SCF at the full 
-\begin_inset Formula $U$
-\end_inset
- does not converge. Let 
+ a run also estimates the current at the full interaction by extrapolation from weaker interactions. Let 
 \begin_inset Formula $J(\xi)$
 \end_inset
  be a current computed with every 
@@ -4902,16 +4911,10 @@ pade = T
 . The code computes 
 \begin_inset Formula $J(\xi)$
 \end_inset
- at 
-\begin_inset Formula $\xi_{i}=\xi_{\text{max}}\,i/n_{\xi}$
-\end_inset
-, 
-\begin_inset Formula $i=0,\dots,n_{\xi}$
-\end_inset
-, fits a polynomial in 
+ at several 
 \begin_inset Formula $\xi$
 \end_inset
-, turns it into Padé approximants, and evaluates both at 
+, fits Padé approximants and evaluates them at 
 \begin_inset Formula $\xi=1$
 \end_inset
  (
@@ -4930,6 +4933,74 @@ src/pade_obs.f90
 \begin_inset Formula $\Sigma$
 \end_inset
 .
+\end_layout
+
+\begin_layout Itemize
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_search = T
+\end_layout
+
+\end_inset
+: the code finds the highest 
+\begin_inset Formula $\xi$
+\end_inset
+ at which every voltage converges, and fits the Padé approximant to the currents up to there (Section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:padesearch"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+).
+\end_layout
+
+\begin_layout Itemize
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade = T
+\end_layout
+
+\end_inset
+: the samples lie in a fixed window, a polynomial is fitted to them and turned into Padé approximants (Section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:padetaylor"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+).
+\end_layout
+
+\begin_layout Standard
+If both are T, 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_search
+\end_layout
+
+\end_inset
+ is used.
 \end_layout
 
 \begin_layout Subsection
@@ -5042,7 +5113,370 @@ nolink "false"
 \end_layout
 
 \begin_layout Subsection
-Fit and Padé approximants
+Padé from the highest convergent 
+\begin_inset Formula $U$
+\end_inset
+: 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_search
+\end_layout
+
+\end_inset
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:padesearch"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+With 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_search = T
+\end_layout
+
+\end_inset
+ the code:
+\end_layout
+
+\begin_layout Enumerate
+finds 
+\begin_inset Formula $\xi_{c}$
+\end_inset
+, the highest 
+\begin_inset Formula $\xi$
+\end_inset
+ at which every voltage converges. It tries 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_xi_max
+\end_layout
+
+\end_inset
+ (1 by default) and, if some voltage fails there, halves the interval between the highest 
+\begin_inset Formula $\xi$
+\end_inset
+ that converged and the lowest that did not, until it is no wider than 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_xi_max
+\end_layout
+
+\end_inset
+
+\begin_inset Formula $/n_{\xi}$
+\end_inset
+, with 
+\begin_inset Formula $n_{\xi}$
+\end_inset
+
+\begin_inset space ~
+\end_inset
+
+=
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_n_xi
+\end_layout
+
+\end_inset
+;
+\end_layout
+
+\begin_layout Enumerate
+computes 
+\begin_inset Formula $J_{i}=J(\xi_{i})$
+\end_inset
+ at 
+\begin_inset Formula $\xi_{i}=\xi_{c}\,i/n_{\xi}$
+\end_inset
+, 
+\begin_inset Formula $i=0,\dots,n_{\xi}$
+\end_inset
+, for every voltage, where 
+\begin_inset Formula $J=J_{\uparrow}+J_{\downarrow}$
+\end_inset
+ is the total current;
+\end_layout
+
+\begin_layout Enumerate
+fits, at each voltage, the Padé approximant 
+\begin_inset Formula $[m/m]$
+\end_inset
+ to all converged samples, starting from 
+\begin_inset Formula $m$
+\end_inset
+
+\begin_inset space ~
+\end_inset
+
+=
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_order
+\end_layout
+
+\end_inset
+ (or lower, if there are fewer than 
+\begin_inset Formula $2m+1$
+\end_inset
+ samples);
+\end_layout
+
+\begin_layout Enumerate
+checks the denominator at 
+\begin_inset Formula $0<\xi\le1$
+\end_inset
+. If it has a zero there, 
+\begin_inset Formula $m$
+\end_inset
+ is lowered by one and the fit repeated, so the highest order without a pole is used. If every order has a pole, the highest order is used and flagged;
+\end_layout
+
+\begin_layout Enumerate
+evaluates the approximant at 
+\begin_inset Formula $\xi=1$
+\end_inset
+.
+\end_layout
+
+\begin_layout Standard
+The approximant is 
+\begin_inset Formula 
+\begin{equation}
+P_{[m/m]}(\xi)=\frac{A_{0}+A_{1}\xi+\dots+A_{m}\xi^{m}}{1+B_{1}\xi+\dots+B_{m}\xi^{m}}.
+\end{equation}
+
+\end_inset
+
+Setting 
+\begin_inset Formula $P_{[m/m]}(\xi_{i})=J_{i}$
+\end_inset
+ and multiplying by the denominator gives one linear equation per sample, 
+\begin_inset Formula 
+\begin{equation}
+A_{0}+A_{1}\xi_{i}+\dots+A_{m}\xi_{i}^{m}-B_{1}\xi_{i}J_{i}-\dots-B_{m}\xi_{i}^{m}J_{i}=J_{i},
+\end{equation}
+
+\end_inset
+
+for the 
+\begin_inset Formula $2m+1$
+\end_inset
+ unknowns 
+\begin_inset Formula $A_{0},\dots,A_{m},B_{1},\dots,B_{m}$
+\end_inset
+, solved by least squares (
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+fit_pade
+\end_layout
+
+\end_inset
+, LAPACK 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+DGELSD
+\end_layout
+
+\end_inset
+). The search, the fit and the pole check (
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+find_xi_c
+\end_layout
+
+\end_inset
+, 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+fit_pade
+\end_layout
+
+\end_inset
+, 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+has_pole
+\end_layout
+
+\end_inset
+) are in 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+common/pade_fit.f90
+\end_layout
+
+\end_inset
+, which QUICHOTTE and SANCHO share.
+\end_layout
+
+\begin_layout Standard
+The normal sweep at the full 
+\begin_inset Formula $U$
+\end_inset
+ runs after the samples and writes 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+Volt_Current
+\end_layout
+
+\end_inset
+ and every other file, as without Padé; the exit code comes from it. The estimates are in 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_best.dat
+\end_layout
+
+\end_inset
+ and the samples in 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_samples.dat
+\end_layout
+
+\end_inset
+ (Section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:output"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+). If every voltage converges at 
+\begin_inset Formula $\xi=1$
+\end_inset
+ there is nothing to extrapolate and these two files are not written. To extrapolate at a 
+\begin_inset Formula $U$
+\end_inset
+ where the SCF converges, for instance to compare the estimate with the converged current, set 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_xi_max
+\end_layout
+
+\end_inset
+ below 1.
+\end_layout
+
+\begin_layout Subsection
+Padé from a fixed window: 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade
+\end_layout
+
+\end_inset
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:padetaylor"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+With 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade = T
+\end_layout
+
+\end_inset
+ the code computes 
+\begin_inset Formula $J(\xi)$
+\end_inset
+ at 
+\begin_inset Formula $\xi_{i}=\xi_{\text{max}}\,i/n_{\xi}$
+\end_inset
+, 
+\begin_inset Formula $i=0,\dots,n_{\xi}$
+\end_inset
+, with 
+\begin_inset Formula $\xi_{\text{max}}$
+\end_inset
+
+\begin_inset space ~
+\end_inset
+
+=
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_xi_max
+\end_layout
+
+\end_inset
+.
 \end_layout
 
 \begin_layout Standard
@@ -5215,10 +5649,6 @@ pade.dat
  gives both; how far they differ at the same order is a check on the Padé values.
 \end_layout
 
-\begin_layout Subsection
-Running
-\end_layout
-
 \begin_layout Standard
 Set 
 \begin_inset Flex Code
@@ -5324,10 +5754,6 @@ pade
  sweeps (23 with the defaults); the fits take microseconds. The samples run one after another in the same job.
 \end_layout
 
-\begin_layout Subsection
-Accuracy
-\end_layout
-
 \begin_layout Standard
 Compare the estimates with the direct current in 
 \begin_inset Flex Code
@@ -5338,103 +5764,7 @@ pade.dat
 \end_layout
 
 \end_inset
-, at every voltage where that converged. Errors have two sources. 
-\end_layout
-
-\begin_layout Itemize
-\series bold
-Truncation
-\series default
-: the series may converge slowly at 
-\begin_inset Formula $\xi=1$
-\end_inset
-, which is what the Padé approximants are meant to handle.
-\end_layout
-
-\begin_layout Itemize
-\series bold
-Noise
-\series default
-: every sample carries the SCF error, of order 
-\begin_inset Flex Code
-status collapsed
-
-\begin_layout Plain Layout
-tolf
-\end_layout
-
-\end_inset
-. The fit amplifies it in 
-\begin_inset Formula $a_{k}$
-\end_inset
- by a factor that grows roughly as 
-\begin_inset Formula $(4/\xi_{\text{max}})^{k}$
-\end_inset
-, and evaluating outside the sampled window 
-\begin_inset Formula $[0,\xi_{\text{max}}]$
-\end_inset
- amplifies it again. Noisy 
-\begin_inset Formula $a_{k}$
-\end_inset
- move the poles and zeros of the Padé approximants, so that successive orders scatter instead of converging. Use a tight 
-\begin_inset Flex Code
-status collapsed
-
-\begin_layout Plain Layout
-tolf
-\end_layout
-
-\end_inset
-, a wide window, and no higher 
-\begin_inset Flex Code
-status collapsed
-
-\begin_layout Plain Layout
-pade_ntaylor
-\end_layout
-
-\end_inset
- than needed.
-\end_layout
-
-\begin_layout Standard
-On the 4-site order-2 test case (
-\begin_inset Formula $U=0.8$
-\end_inset
-
-\begin_inset space ~
-\end_inset
-eV, 
-\begin_inset Formula $\xi_{\text{max}}=0.5$
-\end_inset
-, 
-\begin_inset Formula $n=6$
-\end_inset
-, default 
-\begin_inset Flex Code
-status collapsed
-
-\begin_layout Plain Layout
-tolf
-\end_layout
-
-\end_inset
-) the estimates differ from the direct current by up to 40% at 
-\begin_inset Formula $|V|=0.5$
-\end_inset
-
-\begin_inset space ~
-\end_inset
-V, and 
-\begin_inset Formula $[1/1]$
-\end_inset
-, 
-\begin_inset Formula $[2/2]$
-\end_inset
-, 
-\begin_inset Formula $[3/3]$
-\end_inset
- do not converge: the method is not yet validated.
+, at every voltage where that converged.
 \end_layout
 
 \begin_layout Section
@@ -5550,7 +5880,7 @@ examples/helix_4x2_order2/input.dat
 
 \begin_layout Standard
 \begin_inset Tabular
-<lyxtabular version="3" rows="49" columns="3">
+<lyxtabular version="3" rows="51" columns="3">
 <features booktabs="true" islongtable="true" longtabularalignment="center">
 <column alignment="none" valignment="top" special=">{\ttfamily}l">
 <column alignment="left" valignment="top" width="2.4cm">
@@ -5611,7 +5941,7 @@ required
 \begin_layout Plain Layout
 first voltage,
  last voltage,
- step [V] 
+ step [V]; negative step for a downward sweep 
 \end_layout
 
 \end_inset
@@ -7315,6 +7645,98 @@ start each voltage from the previous one
 \begin_inset Text
 
 \begin_layout Plain Layout
+pade_search 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+F 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+extrapolate the current to the full 
+\begin_inset Formula $U$
+\end_inset
+ from the highest 
+\begin_inset Formula $\xi U$
+\end_inset
+ at which every voltage converges (Section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:padesearch"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+)
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+pade_order 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+7 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_search
+\end_layout
+
+\end_inset
+: highest Padé order 
+\begin_inset Formula $[m/m]$
+\end_inset
+ to try (
+\begin_inset Formula $\ge1$
+\end_inset
+)
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
 pade 
 \end_layout
 
@@ -7336,16 +7758,14 @@ F
 extrapolate the current to the full 
 \begin_inset Formula $U$
 \end_inset
- from runs at 
-\begin_inset Formula $\xi U$
-\end_inset
- (Section
+ from samples in a fixed window (Section
 \begin_inset space ~
 \end_inset
 
+
 \begin_inset CommandInset ref
 LatexCommand ref
-reference "sec:pade"
+reference "sec:padetaylor"
 plural "false"
 caps "false"
 noprefix "false"
@@ -7372,7 +7792,7 @@ pade_xi_max
 \begin_inset Text
 
 \begin_layout Plain Layout
-0.5 
+1 or 0.5 
 \end_layout
 
 \end_inset
@@ -7381,7 +7801,27 @@ pade_xi_max
 \begin_inset Text
 
 \begin_layout Plain Layout
-samples at 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_search
+\end_layout
+
+\end_inset
+ (1): highest 
+\begin_inset Formula $\xi$
+\end_inset
+ to try. 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade
+\end_layout
+
+\end_inset
+ (0.5): samples at 
 \begin_inset Formula $\xi\in[0,$
 \end_inset
 
@@ -7437,9 +7877,22 @@ pade_n_xi
 
 \begin_inset Formula $+1$
 \end_inset
- samples (
+ samples (with 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade
+\end_layout
+
+\end_inset
+: 
 \begin_inset Formula $\ge$
 \end_inset
+
+\begin_inset space ~
+\end_inset
+
 
 \begin_inset Flex Code
 status collapsed
@@ -7478,7 +7931,15 @@ pade_ntaylor
 \begin_inset Text
 
 \begin_layout Plain Layout
-degree 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade
+\end_layout
+
+\end_inset
+: degree 
 \begin_inset Formula $n$
 \end_inset
  of the fit (
@@ -7686,7 +8147,7 @@ name "sec:output"
 
 \begin_layout Standard
 \begin_inset Tabular
-<lyxtabular version="3" rows="13" columns="2">
+<lyxtabular version="3" rows="14" columns="2">
 <features booktabs="true" islongtable="true" longtabularalignment="center">
 <column alignment="none" valignment="top" special=">{\ttfamily}p{5.0cm}">
 <column alignment="none" valignment="top" width="10.2cm">
@@ -8064,7 +8525,15 @@ pade_samples.dat
 \begin_inset Text
 
 \begin_layout Plain Layout
+\begin_inset Flex Code
+status collapsed
 
+\begin_layout Plain Layout
+pade_search = T
+\end_layout
+
+\end_inset
+ or 
 \begin_inset Flex Code
 status collapsed
 
@@ -8086,6 +8555,72 @@ pade = T
 \begin_inset Formula $J_{\downarrow}$
 \end_inset
 , converged (1/0)
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+pade_best.dat 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_search = T
+\end_layout
+
+\end_inset
+: one line per voltage: 
+\begin_inset Formula $V$
+\end_inset
+, estimate of 
+\begin_inset Formula $J$
+\end_inset
+ at 
+\begin_inset Formula $\xi=1$
+\end_inset
+, order 
+\begin_inset Formula $m$
+\end_inset
+ used, flag (1 = every order has a pole), 
+\begin_inset Formula $J$
+\end_inset
+ at the last converged 
+\begin_inset Formula $\xi$
+\end_inset
+, 
+\begin_inset Formula $J$
+\end_inset
+ of the run at the full 
+\begin_inset Formula $U$
+\end_inset
+, converged (1/0) (Section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:padesearch"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+)
 \end_layout
 
 \end_inset
@@ -8271,6 +8806,16 @@ Exit codes.
 status collapsed
 
 \begin_layout Plain Layout
+pade_search = T
+\end_layout
+
+\end_inset
+ or 
+
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
 pade = T
 \end_layout
 
@@ -8384,10 +8929,6 @@ sbatch ~/QUICHOTTE/hpc/create/job.slurm          # CREATE (Slurm)
 qsub   ~/QUICHOTTE/hpc/young/job.sge             # Young (SGE)
 \end_layout
 
-\begin_layout Verbatim
-sbatch $WORK/QUICHOTTE/hpc/archer2/job.slurm  # ARCHER2 (under /work)
-\end_layout
-
 \begin_layout Standard
 The scripts set 
 \begin_inset Flex Code
@@ -8421,6 +8962,46 @@ OMP_STACKSIZE=512M
 \end_inset
 
 .
+\end_layout
+
+\begin_layout Standard
+On CREATE, set 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+QROOT
+\end_layout
+
+\end_inset
+ (your QUICHOTTE folder) instead of 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+EXE
+\end_layout
+
+\end_inset
+. The job builds QUICHOTTE on the node it runs on (
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+build_<cpu>/
+\end_layout
+
+\end_inset
+, 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+bin/quichotte_<cpu>.x
+\end_layout
+
+\end_inset
+); later jobs on the same type of processor reuse that binary.
 \end_layout
 
 \begin_layout Subsection
@@ -9955,7 +10536,7 @@ Code structure
 
 \size small
 \begin_inset Tabular
-<lyxtabular version="3" rows="16" columns="3">
+<lyxtabular version="3" rows="17" columns="3">
 <features booktabs="true" islongtable="true" longtabularalignment="center">
 <column alignment="none" valignment="top" special=">{\ttfamily}p{4.8cm}">
 <column alignment="none" valignment="top" special=">{\ttfamily}p{3.3cm}">
@@ -10384,10 +10965,10 @@ PadeObs
 \begin_layout Plain Layout
 
 \size small
-Padé extrapolation: 
+Padé extrapolation: voltage sweeps at each 
 \begin_inset Formula $\xi$
 \end_inset
- samples, fits, 
+, polynomial fit, 
 \begin_inset Flex Code
 status collapsed
 
@@ -10661,6 +11242,44 @@ modified Broyden solver, optional single-precision history
 </cell>
 </row>
 <row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\size small
+common/pade_fit.f90 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\size small
+PadeFit 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\size small
+search for 
+\begin_inset Formula $\xi_{c}$
+\end_inset
+, Padé fit to the samples, choice of the order 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
 <cell alignment="none" valignment="top" bottomline="true" usebox="none">
 \begin_inset Text
 
@@ -10928,6 +11547,16 @@ With
 status collapsed
 
 \begin_layout Plain Layout
+pade_search = T
+\end_layout
+
+\end_inset
+ or 
+
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
 pade = T
 \end_layout
 
@@ -10962,7 +11591,46 @@ pade_write
 \end_layout
 
 \end_inset
- fits and writes the estimates after it.
+ fits and writes the estimates after it. With 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_search = T
+\end_layout
+
+\end_inset
+, 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+find_xi_c
+\end_layout
+
+\end_inset
+ and 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_best
+\end_layout
+
+\end_inset
+ of 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+common/pade_fit.f90
+\end_layout
+
+\end_inset
+ find 
+\begin_inset Formula $\xi_{c}$
+\end_inset
+ and do the fit.
 \end_layout
 
 \begin_layout Paragraph
@@ -11527,7 +12195,7 @@ TOL_REL
 \begin_layout Standard
 \align center
 \begin_inset Tabular
-<lyxtabular version="3" rows="12" columns="2">
+<lyxtabular version="3" rows="13" columns="2">
 <features booktabs="true" tabularvalignment="middle">
 <column alignment="none" valignment="top" special=">{\ttfamily}l">
 <column alignment="none" valignment="top" width="9.5cm">
@@ -11694,6 +12362,46 @@ status collapsed
 \end_inset
 
  file
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+order2_pade_search
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_search = T
+\end_layout
+
+\end_inset
+: samples up to 
+\begin_inset Formula $\xi=0.6$
+\end_inset
+, fit, pole check, 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_best.dat
+\end_layout
+
+\end_inset
+
 \end_layout
 
 \end_inset
@@ -12120,46 +12828,6 @@ Validation history.
 \end_layout
 
 \begin_layout Standard
-The restructured code reproduces the previous version (
-\begin_inset Flex Code
-status collapsed
-
-\begin_layout Plain Layout
-SCF_stype
-\end_layout
-
-\end_inset
-
-) to better than 
-\begin_inset Formula $3\times10^{-8}$
-\end_inset
-
- in all currents,
- populations and 
-\begin_inset Formula $\langle S_{z}\rangle$
-\end_inset
-
- for orders 0–2 (October 2026).
- Before the clean-up,
- according to its commit history,
- the code agreed with the spinless code and with earlier independent implementations,
- gave 
-\begin_inset Formula $J=0$
-\end_inset
-
- at 
-\begin_inset Formula $V=0$
-\end_inset
-
-,
- and satisfied 
-\begin_inset Formula $\Gg=\Gl+\Gr-\Ga$
-\end_inset
-
- with interactions.
-\end_layout
-
-\begin_layout Standard
 The active-subspace version (November 2026) reproduces the full-storage version: order-2 SCF histories bit-identical (double-precision history), observables to 
 \begin_inset Formula $10^{-8}$
 \end_inset
@@ -12191,46 +12859,6 @@ populations_atoms.dat
 \end_inset
 
 .
-\end_layout
-
-\begin_layout Standard
-With 
-\begin_inset Flex Code
-status collapsed
-
-\begin_layout Plain Layout
-pade = F
-\end_layout
-
-\end_inset
- the Padé option (December 2026) leaves every output of the regression cases bit-for-bit unchanged. With 
-\begin_inset Flex Code
-status collapsed
-
-\begin_layout Plain Layout
-pade = T
-\end_layout
-
-\end_inset
- its samples equal separate runs of the code with 
-\begin_inset Flex Code
-status collapsed
-
-\begin_layout Plain Layout
-U_int
-\end_layout
-
-\end_inset
- 
-\begin_inset Formula $=\xi U$
-\end_inset
- to 
-\begin_inset Formula $6\times10^{-17}$
-\end_inset
-, and its estimates agree with those of an external post-processor built from the same routines to 
-\begin_inset Formula $10^{-10}$
-\end_inset
- (relative).
 \end_layout
 
 \begin_layout Section
@@ -12269,25 +12897,6 @@ delta
 \end_inset
 
  everywhere.
- 
-\end_layout
-
-\begin_layout Itemize
-Voltages are swept upwards only (
-\begin_inset Flex Code
-status collapsed
-
-\begin_layout Plain Layout
-delv
-\end_layout
-
-\end_inset
-
- 
-\begin_inset Formula $>0$
-\end_inset
-
-).
  
 \end_layout
 
@@ -12358,33 +12967,6 @@ dftb_hs
 
  is evaluated in the Löwdin orbitals.
 \end_layout
-
-\begin_layout Itemize
-Padé extrapolation (
-\begin_inset Flex Code
-status collapsed
-
-\begin_layout Plain Layout
-pade = T
-\end_layout
-
-\end_inset
-): diagonal approximants from a least-squares polynomial fit, evaluated outside the sampled window; noise in the samples is strongly amplified, and the method is not yet validated (Section
-\begin_inset space ~
-\end_inset
-
-\begin_inset CommandInset ref
-LatexCommand ref
-reference "sec:pade"
-plural "false"
-caps "false"
-noprefix "false"
-nolink "false"
-
-\end_inset
-).
-\end_layout
-
 
 \begin_layout Bibliography
 \begin_inset CommandInset bibitem

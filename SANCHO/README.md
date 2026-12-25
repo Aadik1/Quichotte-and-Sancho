@@ -22,7 +22,7 @@ later: `git subtree split --prefix SANCHO -b sancho-only`.
 ```bash
 cd QUICHOTTE/SANCHO
 make                 # build bin/sancho.x   (gfortran + BLAS/LAPACK)
-make test            # 8 regression tests (7 physics, 1 input error); all should PASS
+make test            # 9 regression tests (8 physics, 1 input error); all should PASS
 
 mkdir -p ~/runs/chain && cd ~/runs/chain
 cp ~/QUICHOTTE/SANCHO/examples/chain_N20_order2/input.dat .     # then edit it
@@ -34,7 +34,6 @@ OMP_NUM_THREADS=4 ~/QUICHOTTE/SANCHO/bin/sancho.x
 | macOS | `make` | `brew install gcc openblas` |
 | Linux | `make` | `apt install gfortran libopenblas-dev` |
 | KCL CREATE | `make PLATFORM=create` | `source hpc/create/modules.sh` |
-| ARCHER2 | `make PLATFORM=archer2` | `source hpc/archer2/modules.sh` |
 
 ## Layout
 
@@ -45,7 +44,7 @@ make/           compiler and library settings per platform
 examples/       annotated input files: chain_N20_order2 (chain), custom_model (your own Hamiltonian)
 tests/          regression tests (Fortran runner)
 tools/          dIdV (differential conductance), stm_junction (experimental geometry)
-hpc/            job scripts: create/, young/, archer2/ + archer2/sweep/ (parameter scans)
+hpc/            job scripts: create/, young/
 docs/manual/    user manual (LyX source + PDF)
 ```
 
@@ -59,12 +58,14 @@ docs/manual/    user manual (LyX source + PDF)
 | `src/scf.f90` | `SCF` | SCF driver, residual, Dyson/Keldysh (incl. Hartree term) |
 | `src/observables.f90` | `Observables` | current, populations, spectral function |
 | `src/input_output.f90` | `InputOutput` | reads `input.dat`, per-site U, printout |
+| `src/pade_obs.f90` | `PadeObs` | Padé extrapolation of the current to the full U: voltage sweeps at U → ξU |
+| `common/pade_fit.f90` | `PadeFit` | Padé fit to the converged currents and choice of the order (`pade_search`) |
 
 ## Input (`input.dat`)
 
 | key | default | meaning |
 |---|---|---|
-| `V`, `Vf`, `delv` | required | first voltage, last voltage, step |
+| `V`, `Vf`, `delv` | required | first voltage, last voltage, step (negative for a downward sweep, `Vf` < `V`) |
 | `T`, `mu` | required | temperature [K], chemical potential [eV] |
 | `hamiltonian` | chain | model: `chain` or `custom` (your own, see below) |
 | `N_sites` | required | number of sites (old names `Nsites`, `Natoms`) |
@@ -72,9 +73,11 @@ docs/manual/    user manual (LyX source + PDF)
 | `hubbard_file` | – | one U per site (overrides `U_int`) |
 | `order` | required | 0, 1, 2 or 3 |
 | `GammaL`, `GammaR` | 1.0, 1.0 | lead couplings to the end sites [eV] |
-| `dw`, `up`, `delta` | required | energy grid margins and spacing [eV] |
+| `dw`, `up`, `delta` | required | energy grid margins and spacing [eV]; the largest U is added to the top at order ≥ 1 |
 | `alpha_mix`, `nhist`, `maxscf`, `tolf` | 0.3, 8, 200, 1e-6 | Broyden mixing and convergence |
 | `continuation` | T | start each voltage from the previous converged one |
+| `pade_search` | F | extrapolate the current to the full U from the highest ξU at which every voltage converges |
+| `pade_order`, `pade_xi_max`, `pade_n_xi` | 7, 1, 20 | highest Padé order, highest ξ to try, number of ξ intervals |
 
 Missing required keys stop the run with a list; unknown keys give a warning;
 `restart` and `ver` from old files are accepted and ignored.
@@ -87,16 +90,17 @@ Missing required keys stop the run with a list; unknown keys give a warning;
 | `populations.dat` | V, site, n per spin, n total |
 | `spectral_function.dat` | V, ω, A_ii(ω) per site; one block per voltage |
 | `scf_V_<V>.dat` | SCF history at that voltage |
+| `pade_best.dat` | `pade_search`: V, J extrapolated to the full U, order, flag (1 = every order has a pole), J at the last converged ξ, J of the full-U run, converged (1/0) |
+| `pade_samples.dat` | ξ, V, J, converged (1/0) |
 | `info_Hamiltonian.dat`, `runtime_datasheet.dat` | H and spectrum; code version, wall time |
 
 **Exit codes:** 0 all converged · 1 bad input · 3 some voltages did not converge.
 
 ## Cluster runs
 
-* One run: `hpc/create/job.slurm`, `hpc/young/job.sge`, `hpc/archer2/job.slurm`,
-  submitted from the run directory.
-* Parameter scans on ARCHER2: `hpc/archer2/sweep/` (see its README). It packs
-  several runs per node, tracks each run's state and collects every I–V curve.
+* One run: `hpc/create/job.slurm` or `hpc/young/job.sge`,
+  submitted from the run directory. The CREATE one builds SANCHO on the node it
+  runs on: set `SROOT` in it once, no build needed beforehand.
 
 ## Your own Hamiltonian
 

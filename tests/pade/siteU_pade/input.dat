@@ -1,0 +1,36 @@
+# Pade test: order2_lefthanded_siteU (U per site from U_per_site.dat), xi in [0, 1]
+T = 300.d0
+V = -0.5d0
+Vf = 0.5d0
+delv = 0.25
+mu = 2
+
+N_ions = 4
+N_turns = 1
+hel_length = 5.d0
+hel_radius = 1.d0
+hand = -1
+
+order = 2
+dw = 1
+up = 1
+delta = 0.01
+
+alpha_mix = 0.5d0
+nhist = 8
+maxscf = 200
+
+E_CC = 2.d0
+t_hop = -0.4d0
+lamb = 0.05d0
+U_int = 0.8d0
+hubbard_file = U_per_site.dat
+
+GammaL_up = 1.5d0
+GammaL_down = 1.d0
+GammaR = 1.d0
+
+pade = T
+pade_xi_max = 1.d0
+pade_n_xi = 10
+pade_ntaylor = 6

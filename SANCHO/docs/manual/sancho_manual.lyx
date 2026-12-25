@@ -241,7 +241,7 @@ make            # builds bin/sancho.x (needs gfortran + BLAS/LAPACK)
 \end_layout
 
 \begin_layout Verbatim
-make test       # 8 regression tests,
+make test       # 9 regression tests,
  ~10 s;
  all must PASS
 \end_layout
@@ -286,7 +286,7 @@ input.dat
 \begin_layout Standard
 \align center
 \begin_inset Tabular
-<lyxtabular version="3" rows="5" columns="3">
+<lyxtabular version="3" rows="4" columns="3">
 <features booktabs="true" tabularvalignment="middle">
 <column alignment="left" valignment="top">
 <column alignment="left" valignment="top">
@@ -426,7 +426,7 @@ libopenblas-dev
 </cell>
 </row>
 <row>
-<cell alignment="left" valignment="top" usebox="none">
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
 \begin_inset Text
 
 \begin_layout Plain Layout
@@ -435,7 +435,7 @@ KCL CREATE
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
 \begin_inset Text
 
 \begin_layout Plain Layout
@@ -453,7 +453,7 @@ make PLATFORM=create
 
 \end_inset
 </cell>
-<cell alignment="left" valignment="top" usebox="none">
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
 \begin_inset Text
 
 \begin_layout Plain Layout
@@ -462,53 +462,6 @@ status collapsed
 
 \begin_layout Plain Layout
 source hpc/create/modules.sh
-\end_layout
-
-\end_inset
-
- 
-\end_layout
-
-\end_inset
-</cell>
-</row>
-<row>
-<cell alignment="left" valignment="top" bottomline="true" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-ARCHER2 
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" bottomline="true" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-\begin_inset Flex Code
-status collapsed
-
-\begin_layout Plain Layout
-make PLATFORM=archer2
-\end_layout
-
-\end_inset
-
- 
-\end_layout
-
-\end_inset
-</cell>
-<cell alignment="left" valignment="top" bottomline="true" usebox="none">
-\begin_inset Text
-
-\begin_layout Plain Layout
-\begin_inset Flex Code
-status collapsed
-
-\begin_layout Plain Layout
-source hpc/archer2/modules.sh
 \end_layout
 
 \end_inset
@@ -1190,12 +1143,66 @@ Energy grid
 \begin_layout Standard
 \begin_inset Formula 
 \begin{equation}
-\hbar\omega_{k}=\hbar\omega_{\text{init}}+k\delta,\quad k=1,\dots,N_{\omega},\qquad\hbar\omega_{\text{init}}=\epsilon_{\text{min}}-\code{dw},\qquad N_{\omega}=\Bigl\lfloor\frac{\epsilon_{\text{max}}+\code{up}-\hbar\omega_{\text{init}}}{\delta}\Bigr\rfloor.
+\hbar\omega_{k}=\hbar\omega_{\text{init}}+k\delta,\quad k=1,\dots,N_{\omega},\quad\hbar\omega_{\text{init}}=\epsilon_{\text{min}}-\code{dw},\quad N_{\omega}=\Bigl\lfloor\frac{\epsilon_{\text{max}}+\code{up}+U_{\text{max}}-\hbar\omega_{\text{init}}}{\delta}\Bigr\rfloor.
 \end{equation}
 
 \end_inset
 
 
+\end_layout
+
+\begin_layout Standard
+Here 
+\begin_inset Formula $\epsilon_{\text{min,max}}$
+\end_inset
+ are the extreme eigenvalues of 
+\begin_inset Formula $H$
+\end_inset
+; they do not include the interaction. At 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+order
+\end_layout
+
+\end_inset
+
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\ge1$
+\end_inset
+ the largest 
+\begin_inset Formula $U_{i}$
+\end_inset
+, 
+\begin_inset Formula $U_{\text{max}}$
+\end_inset
+, is therefore added to the top of the grid and, if some 
+\begin_inset Formula $U_{i}$
+\end_inset
+ is negative, the lowest one to 
+\begin_inset Formula $\hbar\omega_{\text{init}}$
+\end_inset
+; at 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+order
+\end_layout
+
+\end_inset
+
+\begin_inset space ~
+\end_inset
+
+= 0 nothing is added (
+\begin_inset Formula $U_{\text{max}}=0$
+\end_inset
+).
 \end_layout
 
 \begin_layout Standard
@@ -2044,6 +2051,393 @@ continuation = F
 \end_layout
 
 \begin_layout Section
+Padé extrapolation to the full 
+\begin_inset Formula $U$
+\end_inset
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:pade"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+With 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_search = T
+\end_layout
+
+\end_inset
+ a run also estimates the current at the full interaction by extrapolation from weaker interactions. Let 
+\begin_inset Formula $J(\xi)$
+\end_inset
+ be a current computed with every 
+\begin_inset Formula $U_{i}$
+\end_inset
+ replaced by 
+\begin_inset Formula $\xi U_{i}$
+\end_inset
+, so that 
+\begin_inset Formula $J(0)$
+\end_inset
+ is the non-interacting current and 
+\begin_inset Formula $J(1)$
+\end_inset
+ the current at the full 
+\begin_inset Formula $U$
+\end_inset
+. The code computes 
+\begin_inset Formula $J(\xi)$
+\end_inset
+ at several 
+\begin_inset Formula $\xi$
+\end_inset
+, fits a Padé approximant and evaluates it at 
+\begin_inset Formula $\xi=1$
+\end_inset
+ (
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+src/pade_obs.f90
+\end_layout
+
+\end_inset
+). The fit is made on the currents themselves, never on 
+\begin_inset Formula $G$
+\end_inset
+ or 
+\begin_inset Formula $\Sigma$
+\end_inset
+.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula $\Sigma^{(1)}$
+\end_inset
+, 
+\begin_inset Formula $\Sigma^{(2)}$
+\end_inset
+ and 
+\begin_inset Formula $\Sigma^{(3)}$
+\end_inset
+ contain one, two and three factors of 
+\begin_inset Formula $U$
+\end_inset
+, and nothing else in the self-energies depends on 
+\begin_inset Formula $U$
+\end_inset
+. At 
+\begin_inset Formula $\xi U_{i}$
+\end_inset
+ they become 
+\begin_inset Formula $\xi\Sigma^{(1)}$
+\end_inset
+, 
+\begin_inset Formula $\xi^{2}\Sigma^{(2)}$
+\end_inset
+ and 
+\begin_inset Formula $\xi^{3}\Sigma^{(3)}$
+\end_inset
+. Each sample is therefore an ordinary SANCHO run at 
+\begin_inset Formula $\xi U_{i}$
+\end_inset
+. A 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+hubbard_file
+\end_layout
+
+\end_inset
+ is scaled with it.
+\end_layout
+
+\begin_layout Standard
+With 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_search = T
+\end_layout
+
+\end_inset
+ the code:
+\end_layout
+
+\begin_layout Enumerate
+finds 
+\begin_inset Formula $\xi_{c}$
+\end_inset
+, the highest 
+\begin_inset Formula $\xi$
+\end_inset
+ at which every voltage converges. It tries 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_xi_max
+\end_layout
+
+\end_inset
+ (1 by default) and, if some voltage fails there, halves the interval between the highest 
+\begin_inset Formula $\xi$
+\end_inset
+ that converged and the lowest that did not, until it is no wider than 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_xi_max
+\end_layout
+
+\end_inset
+
+\begin_inset Formula $/n_{\xi}$
+\end_inset
+, with 
+\begin_inset Formula $n_{\xi}$
+\end_inset
+
+\begin_inset space ~
+\end_inset
+
+=
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_n_xi
+\end_layout
+
+\end_inset
+;
+\end_layout
+
+\begin_layout Enumerate
+computes 
+\begin_inset Formula $J_{i}=J(\xi_{i})$
+\end_inset
+ at 
+\begin_inset Formula $\xi_{i}=\xi_{c}\,i/n_{\xi}$
+\end_inset
+, 
+\begin_inset Formula $i=0,\dots,n_{\xi}$
+\end_inset
+, for every voltage;
+\end_layout
+
+\begin_layout Enumerate
+fits, at each voltage, the Padé approximant 
+\begin_inset Formula $[m/m]$
+\end_inset
+ to all converged samples, starting from 
+\begin_inset Formula $m$
+\end_inset
+
+\begin_inset space ~
+\end_inset
+
+=
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_order
+\end_layout
+
+\end_inset
+ (or lower, if there are fewer than 
+\begin_inset Formula $2m+1$
+\end_inset
+ samples);
+\end_layout
+
+\begin_layout Enumerate
+checks the denominator at 
+\begin_inset Formula $0<\xi\le1$
+\end_inset
+. If it has a zero there, 
+\begin_inset Formula $m$
+\end_inset
+ is lowered by one and the fit repeated, so the highest order without a pole is used. If every order has a pole, the highest order is used and flagged;
+\end_layout
+
+\begin_layout Enumerate
+evaluates the approximant at 
+\begin_inset Formula $\xi=1$
+\end_inset
+.
+\end_layout
+
+\begin_layout Standard
+The approximant is 
+\begin_inset Formula 
+\begin{equation}
+P_{[m/m]}(\xi)=\frac{A_{0}+A_{1}\xi+\dots+A_{m}\xi^{m}}{1+B_{1}\xi+\dots+B_{m}\xi^{m}}.
+\end{equation}
+
+\end_inset
+
+Setting 
+\begin_inset Formula $P_{[m/m]}(\xi_{i})=J_{i}$
+\end_inset
+ and multiplying by the denominator gives one linear equation per sample, 
+\begin_inset Formula 
+\begin{equation}
+A_{0}+A_{1}\xi_{i}+\dots+A_{m}\xi_{i}^{m}-B_{1}\xi_{i}J_{i}-\dots-B_{m}\xi_{i}^{m}J_{i}=J_{i},
+\end{equation}
+
+\end_inset
+
+for the 
+\begin_inset Formula $2m+1$
+\end_inset
+ unknowns 
+\begin_inset Formula $A_{0},\dots,A_{m},B_{1},\dots,B_{m}$
+\end_inset
+, solved by least squares (
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+fit_pade
+\end_layout
+
+\end_inset
+, LAPACK 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+DGELSD
+\end_layout
+
+\end_inset
+). The search, the fit and the pole check (
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+find_xi_c
+\end_layout
+
+\end_inset
+, 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+fit_pade
+\end_layout
+
+\end_inset
+, 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+has_pole
+\end_layout
+
+\end_inset
+) are in 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+common/pade_fit.f90
+\end_layout
+
+\end_inset
+, which QUICHOTTE and SANCHO share.
+\end_layout
+
+\begin_layout Standard
+The normal sweep at the full 
+\begin_inset Formula $U$
+\end_inset
+ runs after the samples and writes 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+Volt_Current
+\end_layout
+
+\end_inset
+ and every other file, as without Padé; the exit code comes from it. The estimates are in 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_best.dat
+\end_layout
+
+\end_inset
+ and the samples in 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_samples.dat
+\end_layout
+
+\end_inset
+ (Section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:output"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+). If every voltage converges at 
+\begin_inset Formula $\xi=1$
+\end_inset
+ there is nothing to extrapolate and these two files are not written. To extrapolate at a 
+\begin_inset Formula $U$
+\end_inset
+ where the SCF converges, for instance to compare the estimate with the converged current, set 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_xi_max
+\end_layout
+
+\end_inset
+ below 1.
+\end_layout
+
+\begin_layout Section
 Input reference:
  
 \family typewriter
@@ -2081,7 +2475,7 @@ status collapsed
 
 \begin_layout Standard
 \begin_inset Tabular
-<lyxtabular version="3" rows="20" columns="4">
+<lyxtabular version="3" rows="24" columns="4">
 <features booktabs="true" islongtable="true" longtabularalignment="center">
 <column alignment="none" valignment="top" special=">{\ttfamily}l">
 <column alignment="left" valignment="top">
@@ -2161,7 +2555,7 @@ required
 \begin_layout Plain Layout
 first voltage,
  last voltage,
- step [V] 
+ step [V]; negative step for a downward sweep 
 \end_layout
 
 \end_inset
@@ -2864,6 +3258,199 @@ start each voltage from the previous one
 </cell>
 </row>
 <row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+pade_search 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+F 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+extrapolate the current to the full 
+\begin_inset Formula $U$
+\end_inset
+ from the highest 
+\begin_inset Formula $\xi U$
+\end_inset
+ at which every voltage converges (Section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:pade"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+)
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+pade_order 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+7 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+highest Padé order 
+\begin_inset Formula $[m/m]$
+\end_inset
+ to try (
+\begin_inset Formula $\ge1$
+\end_inset
+)
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+pade_xi_max 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+1 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+highest 
+\begin_inset Formula $\xi$
+\end_inset
+ to try
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+pade_n_xi 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+20 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+number of intervals: 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_n_xi
+\end_layout
+
+\end_inset
+
+\begin_inset Formula $+1$
+\end_inset
+ samples
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
 <cell alignment="none" valignment="top" bottomline="true" usebox="none">
 \begin_inset Text
 
@@ -2915,8 +3502,18 @@ Output reference
 \end_layout
 
 \begin_layout Standard
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:output"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
 \begin_inset Tabular
-<lyxtabular version="3" rows="7" columns="2">
+<lyxtabular version="3" rows="9" columns="2">
 <features booktabs="true" islongtable="true" longtabularalignment="center">
 <column alignment="none" valignment="top" special=">{\ttfamily}p{5.0cm}">
 <column alignment="none" valignment="top" width="10.2cm">
@@ -3098,6 +3695,109 @@ info_Hamiltonian.dat
 </cell>
 </row>
 <row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+pade_samples.dat 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_search = T
+\end_layout
+
+\end_inset
+: one line per sample and voltage: 
+\begin_inset Formula $\xi$
+\end_inset
+, 
+\begin_inset Formula $V$
+\end_inset
+, 
+\begin_inset Formula $J$
+\end_inset
+, converged (1/0)
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+pade_best.dat 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_search = T
+\end_layout
+
+\end_inset
+: one line per voltage: 
+\begin_inset Formula $V$
+\end_inset
+, estimate of 
+\begin_inset Formula $J$
+\end_inset
+ at 
+\begin_inset Formula $\xi=1$
+\end_inset
+, order 
+\begin_inset Formula $m$
+\end_inset
+ used, flag (1 = every order has a pole), 
+\begin_inset Formula $J$
+\end_inset
+ at the last converged 
+\begin_inset Formula $\xi$
+\end_inset
+, 
+\begin_inset Formula $J$
+\end_inset
+ of the run at the full 
+\begin_inset Formula $U$
+\end_inset
+, converged (1/0) (Section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:pade"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+)
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
 <cell alignment="none" valignment="top" bottomline="true" usebox="none">
 \begin_inset Text
 
@@ -3157,24 +3857,13 @@ hpc/create/job.slurm
 
 \end_inset
 
-,
+ and 
  
 \begin_inset Flex Code
 status collapsed
 
 \begin_layout Plain Layout
 hpc/young/job.sge
-\end_layout
-
-\end_inset
-
-,
- 
-\begin_inset Flex Code
-status collapsed
-
-\begin_layout Plain Layout
-hpc/archer2/job.slurm
 \end_layout
 
 \end_inset
@@ -3192,84 +3881,44 @@ EXE
  once at the top).
 \end_layout
 
-\begin_layout Subsection
-Parameter scans on ARCHER2
-\end_layout
-
 \begin_layout Standard
+On CREATE, set 
 \begin_inset Flex Code
 status collapsed
 
 \begin_layout Plain Layout
-hpc/archer2/sweep/
+SROOT
 \end_layout
 
 \end_inset
-
- runs many cases as one Slurm job array,
- packing several runs onto each 128-core node.
- The runs are listed in 
+ (your SANCHO folder) instead of 
 \begin_inset Flex Code
 status collapsed
 
 \begin_layout Plain Layout
-manifest.txt
+EXE
 \end_layout
 
 \end_inset
-
-:
- the columns are input keys,
- and comma-separated values expand to every combination.
- The extra column 
+. The job builds SANCHO on the node it runs on (
 \begin_inset Flex Code
 status collapsed
 
 \begin_layout Plain Layout
-Ut
+build_<cpu>/
 \end_layout
 
 \end_inset
-
- sets 
-\begin_inset Formula $U=Ut\cdot|t|$
-\end_inset
-
-.
- 
-\end_layout
-
-\begin_layout Verbatim
-./generate.sh        # runs/<name>/input.dat for every manifest line
-\end_layout
-
-\begin_layout Verbatim
-./submit.sh          # submit;
-  ./submit.sh failed  resubmits failures
-\end_layout
-
-\begin_layout Verbatim
-./status.sh          # state of every run
-\end_layout
-
-\begin_layout Verbatim
-./collect.sh         # all I-V curves -> results_IV.dat
-\end_layout
-
-\begin_layout Standard
-See 
+, 
 \begin_inset Flex Code
 status collapsed
 
 \begin_layout Plain Layout
-hpc/archer2/sweep/README.md
+bin/sancho_<cpu>.x
 \end_layout
 
 \end_inset
-
-.
- These scripts (and the job scripts) are the only shell code;
- SANCHO itself and its tools are Fortran.
+); later jobs on the same type of processor reuse that binary.
 \end_layout
 
 \begin_layout Subsection
@@ -4169,7 +4818,7 @@ Code structure
 
 \size small
 \begin_inset Tabular
-<lyxtabular version="3" rows="10" columns="3">
+<lyxtabular version="3" rows="11" columns="3">
 <features booktabs="true" islongtable="true" longtabularalignment="center">
 <column alignment="none" valignment="top" special=">{\ttfamily}p{4.8cm}">
 <column alignment="none" valignment="top" special=">{\ttfamily}p{3.3cm}">
@@ -4572,6 +5221,58 @@ input.dat
 </cell>
 </row>
 <row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\size small
+src/pade_obs.f90 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\size small
+PadeObs 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\size small
+Padé extrapolation: voltage sweeps at each 
+\begin_inset Formula $\xi$
+\end_inset
+ (Section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:pade"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+)
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
 <cell alignment="none" valignment="top" bottomline="true" usebox="none">
 \begin_inset Text
 
@@ -4604,7 +5305,7 @@ constants,
  linear algebra,
  input parser,
  Broyden,
- SCF checks 
+ Padé fit, SCF checks 
 \end_layout
 
 \end_inset
@@ -4796,7 +5497,7 @@ TOL_REL
 \begin_layout Standard
 \align center
 \begin_inset Tabular
-<lyxtabular version="3" rows="9" columns="2">
+<lyxtabular version="3" rows="10" columns="2">
 <features booktabs="true" tabularvalignment="middle">
 <column alignment="none" valignment="top" special=">{\ttfamily}l">
 <column alignment="none" valignment="top" width="9cm">
@@ -4981,6 +5682,46 @@ hamiltonian = custom
 </cell>
 </row>
 <row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+order2_pade_search 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_search = T
+\end_layout
+
+\end_inset
+: samples up to 
+\begin_inset Formula $\xi=0.6$
+\end_inset
+, fit, pole check, 
+\begin_inset Flex Code
+status collapsed
+
+\begin_layout Plain Layout
+pade_best.dat
+\end_layout
+
+\end_inset
+
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
 <cell alignment="none" valignment="top" bottomline="true" usebox="none">
 \begin_inset Text
 
@@ -5022,31 +5763,6 @@ make update-references
 
 ,
  and commit the references with the change.
-\end_layout
-
-\begin_layout Paragraph
-Validation history.
-\end_layout
-
-\begin_layout Standard
-The restructured code reproduces the previous version (
-\begin_inset Flex Code
-status collapsed
-
-\begin_layout Plain Layout
-SpinlessJunction
-\end_layout
-
-\end_inset
-
-) to better than 
-\begin_inset Formula $3\times10^{-8}$
-\end_inset
-
- in the currents for orders 1–3 (October 2026).
- Before the clean-up,
- according to its commit history,
- the code agreed with four other independent codes.
 \end_layout
 
 \begin_layout Section
@@ -5094,8 +5810,7 @@ alpha_mix = 0.3
 
 \end_inset
 
-,
- in the original code as well as in this one.
+.
  Lower 
 \begin_inset Flex Code
 status collapsed
@@ -5139,8 +5854,7 @@ Wide-band leads on the two end sites;
 \end_layout
 
 \begin_layout Itemize
-Uniform energy grid;
- voltages swept upwards only.
+Uniform energy grid.
  
 \end_layout
 

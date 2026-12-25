@@ -38,7 +38,7 @@ program QUICHOTTE
    use SCF
    use Observables
    use InputOutput
-   use PadeObs, only: pade, pade_samples, pade_store_direct, pade_write
+   use PadeObs, only: pade, pade_search, pade_samples, pade_store_direct, pade_write
    implicit none
    include 'version.inc'      !...code_version, written by the Makefile from `git describe`
    real(dp) :: V1, J_up, J_down, total_time, mem_gb
@@ -124,9 +124,9 @@ program QUICHOTTE
    if (per_atom) open (u_popat, file='populations_atoms.dat', status='replace')
    !...no header lines: the HPC sweep scripts count data lines in these files
 
-   !...Pade (pade = T): the same sweep at U -> xi*U for every xi sample first
+   !...Pade (pade = T or pade_search = T): the same sweep at U -> xi*U for every xi sample first
    !...(src/pade_obs.f90); the normal sweep below is then the full-U run
-   if (pade) call pade_samples()
+   if (pade .or. pade_search) call pade_samples()
 
    !...the first voltage starts from the non-interacting GFs; later ones from the
    !...previous voltage if continuation = T and that voltage converged
@@ -144,7 +144,7 @@ program QUICHOTTE
       call Current(V1, J_up, J_down)
       write (u_iv, *) V1, J_up, J_down, J_up + J_down, merge(1, 0, converged)
       flush (u_iv)
-      if (pade) call pade_store_direct(k, J_up, J_down, converged)
+      if (pade .or. pade_search) call pade_store_direct(k, J_up, J_down, converged)
 
       call spin_texture(V1, S_a, Norb, u_pop)
       if (per_atom) call atom_texture(V1, u_popat)
@@ -155,7 +155,7 @@ program QUICHOTTE
 
    close (u_iv); close (u_pop); close (u_spec)
    if (per_atom) close (u_popat)
-   if (pade) call pade_write()
+   if (pade .or. pade_search) call pade_write()
 
    !...wall time
    call system_clock(count=end_tick)

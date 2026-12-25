@@ -26,7 +26,7 @@ code in `SANCHO/`: a spinless chain to 3rd order in U, using factorised bubbles.
 
 ```bash
 make                 # build bin/quichotte.x   (gfortran + BLAS/LAPACK + FFTW3)
-make test            # 14 regression tests (10 physics, 4 input errors); all should PASS
+make test            # 15 regression tests (11 physics, 4 input errors); all should PASS
 
 mkdir -p ~/runs/first && cd ~/runs/first
 cp ~/QUICHOTTE/examples/helix_4x2_order2/input.dat .     # then edit it
@@ -40,7 +40,6 @@ Run from a directory **outside the repo**, one directory per run.
 | macOS | `make` | `brew install gcc openblas fftw` |
 | Linux | `make` | `apt install gfortran libopenblas-dev libfftw3-dev` |
 | KCL CREATE | `make PLATFORM=create` | `source hpc/create/modules.sh` |
-| ARCHER2 | `make PLATFORM=archer2` | `source hpc/archer2/modules.sh` |
 
 `make help` lists every target: `tools`, `debug` (bounds/NaN checking),
 `update-references`, `check-common`, `sancho`, `test-all`, `clean`, `archive`.
@@ -56,7 +55,7 @@ examples/       annotated input files to copy: helix_4x2_order2 (helix), helix_f
                 helicene_dftb (soc_dftb block file), custom_model (your own Hamiltonian)
 tests/          regression tests (cases.txt, cases/<name>/, Fortran runner)
 tools/          helix_xyz (geometry -> helix.xyz), dIdV (differential conductance)
-hpc/            job scripts and module lists: create/, young/, archer2/
+hpc/            job scripts and module lists: create/, young/
 docs/manual/    user manual (LyX source + PDF)
 SANCHO/         the SANCHO code, same layout, builds and tests on its own
 archive.sh      makes dated source archives of both codes (make archive)
@@ -73,11 +72,14 @@ archive/        where they go (contents not committed)
 | `src/scf.f90` | `SCF` | SCF driver, residuals, final sweep, Dyson/Keldysh at one energy |
 | `src/observables.f90` | `Observables` | current, spin texture (per orbital and per atom, with ⟨L⟩), spectral function |
 | `src/input_output.f90` | `InputOutput` | reads `input.dat`, atom/orbital map, lead couplings, per-site U, Hamiltonian printout |
+| `src/pade_obs.f90` | `PadeObs` | Padé extrapolation of the current to the full U: voltage sweeps at U → ξU |
+| `src/pade_routines.f90` | *(no module)* | polynomial fit and Padé coefficients (`pade = T`) |
 | `common/constants.f90` | `Constants` | `dp`, ħ, k_B, π, i |
 | `common/linear_algebra.f90` | `LinearAlgebra` | LAPACK wrappers, packing of G for Broyden |
 | `common/input_parser.f90` | `InputParser` | `key = value` reader with checks |
 | `common/broyden_mixing.f90` | `BroydenMixing` | modified Broyden solver (Johnson 1988), optional single-precision history |
 | `common/scf_checks.f90` | `ScfChecks` | occupation and spectral-weight sanity checks |
+| `common/pade_fit.f90` | `PadeFit` | Padé fit to the converged currents and choice of the order (`pade_search`) |
 
 ## Input (`input.dat`)
 
@@ -87,7 +89,7 @@ name `inputSOC.dat` and old key names (`Hubbard`, `pulay`, `GammaR_both`) still 
 
 | key | default | meaning |
 |---|---|---|
-| `V`, `Vf`, `delv` | required | first voltage, last voltage, step |
+| `V`, `Vf`, `delv` | required | first voltage, last voltage, step (negative for a downward sweep, `Vf` < `V`) |
 | `T`, `mu` | required | temperature [K], chemical potential [eV] |
 | `hamiltonian` | helix | model: `helix`, `xyz` (positions from `xyz_file`), `dftb_hs` (DFTB+ H and S + SOC), `dftb` (block file) or `custom` (your own); see [DFTB+ Hamiltonians](#dftb-hamiltonians) |
 | `xyz_file` | molecule.xyz | site positions (`xyz`); element of each atom (`dftb_hs`) |
@@ -107,11 +109,14 @@ name `inputSOC.dat` and old key names (`Hubbard`, `pulay`, `GammaR_both`) still 
 | `order` | required | 0, 1 or 2 |
 | `GammaL_up`, `GammaL_down`, `GammaR` | required | lead couplings [eV], on every orbital of the contact atoms |
 | `lead_left_atoms`, `lead_right_atoms` | first, last atom | contact atoms, e.g. `1 2 3` or `24:26` |
-| `dw`, `up`, `delta` | required | energy grid margins and spacing [eV] |
+| `dw`, `up`, `delta` | required | energy grid margins and spacing [eV]; the largest U is added to the top at order ≥ 1 |
 | `alpha_mix`, `nhist`, `maxscf`, `tolf` | 0.5, 16, 300, 1e-6 | Broyden mixing and convergence |
 | `tolf_order1` | 1e-8 | convergence of order 1 (mixes G<(t=0), so it can afford a tight tolerance) |
 | `broyden_single_precision` | T | keep the Broyden history in single precision (halves its memory; iterate stays double) |
 | `continuation` | T | start each voltage from the previous converged one |
+| `pade_search` | F | extrapolate the current to the full U from the highest ξU at which every voltage converges |
+| `pade_order`, `pade_xi_max`, `pade_n_xi` | 7, 1, 20 | highest Padé order, highest ξ to try, number of ξ intervals |
+| `pade`, `pade_ntaylor` | F, 6 | Padé from a polynomial fit in a fixed window; degree of the fit (`pade_xi_max` is then 0.5) |
 
 ## Output
 
@@ -122,6 +127,8 @@ name `inputSOC.dat` and old key names (`Hubbard`, `pulay`, `GammaR_both`) still 
 | `populations_atoms.dat` | V, atom, ⟨Sx⟩, ⟨Sy⟩, ⟨Sz⟩, n_down, n_up, n_total, ⟨Lx⟩, ⟨Ly⟩, ⟨Lz⟩ (only multi-orbital runs; spin and L in units of ħ) |
 | `spectral_function.dat` | V, ω, A_aa(ω) per spin-orbital; one block per voltage |
 | `scf_V_<V>.dat` | SCF history at that voltage |
+| `pade_best.dat` | `pade_search`: V, J extrapolated to the full U, order, flag (1 = every order has a pole), J at the last converged ξ, J of the full-U run, converged (1/0) |
+| `pade_samples.dat` | ξ, V, J_up, J_down, converged (1/0) |
 | `info_Hamiltonian.dat` | H, eigenvalues, eigenvectors |
 | `hamiltonian_matrix.dat` | `i j Re Im` of H in full precision (`write_hamiltonian = T`) |
 | `runtime_datasheet.dat` | code version (`git describe`), wall time |
@@ -136,7 +143,7 @@ converge (they are flagged, the sweep carries on).
 
 ```bash
 cd /scratch/users/$USER/my_run && cp ~/QUICHOTTE/examples/helix_4x2_order2/input.dat .
-sbatch ~/QUICHOTTE/hpc/create/job.slurm        # or hpc/young/job.sge, hpc/archer2/job.slurm
+sbatch ~/QUICHOTTE/hpc/create/job.slurm        # or hpc/young/job.sge
 ```
 
 ## Memory: the active subspace
@@ -224,8 +231,7 @@ SANCHO's tests and `check-common`). After a *deliberate* physics change, check
 the numbers, run `make update-references`, and commit the new references with
 the change. The manual's "Code structure" section explains how to add an input
 key, a geometry or a self-energy. Everything (code, tools, test runner) is Fortran;
-the only shell code is the cluster job scripts, SANCHO's ARCHER2 sweep scripts
-and `archive.sh`.
+the only shell code is the cluster job scripts and `archive.sh`.
 
 ## Archiving
 

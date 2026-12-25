@@ -3,7 +3,6 @@
 #
 #   make                      build bin/quichotte.x     (platform auto-detected)
 #   make PLATFORM=create      ... on KCL CREATE         (see make/create.mk)
-#   make PLATFORM=archer2     ... on ARCHER2            (see make/archer2.mk)
 #   make tools                helper programs in tools/ -> bin/
 #   make test                 build, then run the regression tests in tests/
 #   make test-pade            Pade unit test and Pade regression cases (tests/pade/)
@@ -32,7 +31,7 @@ BUILD  = build
 export OMP_NUM_THREADS ?= 2
 
 # Modules in dependency order (common/ first, then src/)
-COMMON  = constants linear_algebra input_parser broyden_mixing scf_checks
+COMMON  = constants linear_algebra input_parser broyden_mixing scf_checks pade_fit
 SOURCES = parameters hamiltonian green_functions self_energies scf observables pade_routines pade_obs input_output quichotte
 OBJ     = $(addprefix $(BUILD)/,$(addsuffix .o,$(COMMON) $(SOURCES)))
 vpath %.f90 common src
@@ -58,13 +57,14 @@ $(BUILD)/linear_algebra.o:  $(BUILD)/constants.o
 $(BUILD)/input_parser.o:    $(BUILD)/constants.o
 $(BUILD)/broyden_mixing.o:  $(BUILD)/constants.o
 $(BUILD)/scf_checks.o:      $(BUILD)/constants.o
+$(BUILD)/pade_fit.o:        $(BUILD)/constants.o
 $(BUILD)/parameters.o:      $(BUILD)/constants.o
 $(BUILD)/hamiltonian.o:     $(BUILD)/linear_algebra.o $(BUILD)/parameters.o
 $(BUILD)/green_functions.o: $(BUILD)/linear_algebra.o $(BUILD)/parameters.o $(BUILD)/hamiltonian.o
 $(BUILD)/self_energies.o:   $(BUILD)/green_functions.o
 $(BUILD)/scf.o:             $(BUILD)/broyden_mixing.o $(BUILD)/scf_checks.o $(BUILD)/self_energies.o
 $(BUILD)/observables.o:     $(BUILD)/green_functions.o
-$(BUILD)/pade_obs.o:        $(BUILD)/scf.o $(BUILD)/observables.o $(BUILD)/pade_routines.o
+$(BUILD)/pade_obs.o:        $(BUILD)/scf.o $(BUILD)/observables.o $(BUILD)/pade_routines.o $(BUILD)/pade_fit.o
 $(BUILD)/input_output.o:    $(BUILD)/input_parser.o $(BUILD)/scf.o $(BUILD)/pade_obs.o
 $(BUILD)/quichotte.o:       $(BUILD)/input_output.o $(BUILD)/observables.o $(BUILD)/scf.o $(BUILD)/pade_obs.o $(BUILD)/version.inc
 
@@ -114,4 +114,4 @@ archive:
 	@./archive.sh all
 
 help:
-	@sed -n '2,19p' Makefile
+	@sed -n '2,18p' Makefile

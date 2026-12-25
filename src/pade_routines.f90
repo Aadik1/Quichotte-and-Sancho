@@ -1,8 +1,9 @@
 !==============================================================================
-! pade_routines.f90 -- Aadi's routines from Third_order_spinless/lapack_mods.f90,
-! copied WITHOUT CHANGES (lapack_overcomplete, Taylor_expnasion,
-! pade_extrapolation), plus interpolate from StypeJunc.f90 (unchanged; the fix
-! is in how pade_post.f90 calls it: with ntaylor, not nlambda).
+! pade_routines.f90 -- polynomial fit and Pade coefficients (used by pade = T):
+!   lapack_overcomplete   least-squares solution of A*X = B
+!   Taylor_expnasion      coefficients of the polynomial fit
+!   pade_extrapolation    Pade coefficients from the polynomial coefficients
+!   interpolate           value of a polynomial
 !==============================================================================
 subroutine lapack_overcomplete(A,m,n,B)
 !..................................................................  

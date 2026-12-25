@@ -1,5 +1,7 @@
 # --- build products
 build/
+build_*/
+build_*.lock
 SANCHO/build/
 bin/
 SANCHO/bin/
@@ -19,6 +21,10 @@ spectral_function.dat
 scf_V_*.dat
 info_Hamiltonian.dat
 runtime_datasheet.dat
+pade_samples.dat
+pade_best.dat
+pade.dat
+taylor_coeffs.dat
 hamiltonian_matrix.dat
 populations_atoms.dat
 dI_dV.dat
@@ -35,13 +41,6 @@ fort.*
 archive/*
 !archive/.gitkeep
 
-# --- HPC sweep state
-SANCHO/hpc/*/sweep/runs/
-SANCHO/hpc/*/sweep/logs/
-SANCHO/hpc/*/sweep/lists/
-SANCHO/hpc/*/sweep/runs.list
-SANCHO/hpc/*/sweep/results_IV.dat
-
 # --- editor / OS junk
 .DS_Store
 ._*
@@ -56,3 +55,4 @@ id_*
 *.key
 github
 github.pub
+/runs/

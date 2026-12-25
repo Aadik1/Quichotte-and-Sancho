@@ -22,6 +22,7 @@
 !   scf_V_<V>.dat              SCF convergence history at each voltage
 !   info_Hamiltonian.dat       H, eigenvalues, eigenvectors
 !   runtime_datasheet.dat      code version, voltages, wall time
+!   pade_samples.dat, pade_best.dat   only with pade_search = T (src/pade_obs.f90)
 !
 ! Exit codes: 0 = all voltages converged, 1 = bad input,
 !             3 = finished, but some voltages did not converge.
@@ -36,6 +37,7 @@ program SANCHO
    use SCF
    use Observables
    use InputOutput
+   use PadeObs, only: pade_search, pade_samples, pade_store_direct, pade_write
    implicit none
    include 'version.inc'      !...code_version, written by the Makefile from `git describe`
    real(dp) :: V1, total_time, curr
@@ -83,6 +85,10 @@ program SANCHO
 
    w_init = Ev(1) - dw
    w_fin = Ev(Nsites) + up
+   if (order .ge. 1) then
+      w_init = w_init + min(0.d0, minval(U_site))     ! only moves down if some U < 0
+      w_fin  = w_fin  + max(0.d0, maxval(U_site))     ! only moves up   if some U > 0
+   end if
    n_omega = int((w_fin - w_init)/delta)
    write (*, *) 'n_omega:', n_omega, 'w_fin:', w_fin, 'w_init:', w_init
    allocate (omega(n_omega))
@@ -120,6 +126,10 @@ program SANCHO
    open (u_spec, file='spectral_function.dat', status='replace')
    !...no header lines: the HPC sweep scripts count data lines in these files
 
+   !...Pade (pade_search = T): find how far in U the SCF converges and store the
+   !...currents up to there (src/pade_obs.f90); the sweep below is then the full-U run
+   if (pade_search) call pade_samples()
+
    !...the first voltage starts from the non-interacting GFs; later ones from the
    !...previous voltage if continuation = T and that voltage converged
    fresh = .true.
@@ -134,6 +144,7 @@ program SANCHO
       curr = Current(V1)
       write (u_iv, *) V1, curr, merge(1, 0, converged)
       flush (u_iv)
+      if (pade_search) call pade_store_direct(k, curr, converged)
 
       call write_populations(V1, u_pop)
       call write_spectral(V1, u_spec)
@@ -142,6 +153,7 @@ program SANCHO
    end do
 
    close (u_iv); close (u_pop); close (u_spec)
+   if (pade_search) call pade_write()
 
    !...wall time
    call system_clock(count=end_tick)

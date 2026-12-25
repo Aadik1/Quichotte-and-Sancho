@@ -3,7 +3,6 @@
 #
 #   make                      build bin/sancho.x        (platform auto-detected)
 #   make PLATFORM=create      ... on KCL CREATE         (see make/create.mk)
-#   make PLATFORM=archer2     ... on ARCHER2            (see make/archer2.mk)
 #   make tools                helper programs in tools/ -> bin/
 #   make test                 build, then run the regression tests in tests/
 #   make update-references    overwrite the test references (deliberate physics changes ONLY)
@@ -28,8 +27,8 @@ BUILD  = build
 export OMP_NUM_THREADS ?= 2
 
 # Modules in dependency order (common/ first, then src/)
-COMMON  = constants linear_algebra input_parser broyden_mixing scf_checks
-SOURCES = parameters hamiltonian green_functions self_energies scf observables input_output sancho
+COMMON  = constants linear_algebra input_parser broyden_mixing scf_checks pade_fit
+SOURCES = parameters hamiltonian green_functions self_energies scf observables pade_obs input_output sancho
 OBJ     = $(addprefix $(BUILD)/,$(addsuffix .o,$(COMMON) $(SOURCES)))
 vpath %.f90 common src
 
@@ -54,14 +53,16 @@ $(BUILD)/linear_algebra.o:  $(BUILD)/constants.o
 $(BUILD)/input_parser.o:    $(BUILD)/constants.o
 $(BUILD)/broyden_mixing.o:  $(BUILD)/constants.o
 $(BUILD)/scf_checks.o:      $(BUILD)/constants.o
+$(BUILD)/pade_fit.o:        $(BUILD)/constants.o
 $(BUILD)/parameters.o:      $(BUILD)/constants.o
 $(BUILD)/hamiltonian.o:     $(BUILD)/linear_algebra.o $(BUILD)/parameters.o
 $(BUILD)/green_functions.o: $(BUILD)/linear_algebra.o $(BUILD)/parameters.o $(BUILD)/hamiltonian.o
 $(BUILD)/self_energies.o:   $(BUILD)/green_functions.o
 $(BUILD)/scf.o:             $(BUILD)/broyden_mixing.o $(BUILD)/scf_checks.o $(BUILD)/self_energies.o
 $(BUILD)/observables.o:     $(BUILD)/green_functions.o $(BUILD)/linear_algebra.o
-$(BUILD)/input_output.o:    $(BUILD)/input_parser.o $(BUILD)/scf.o
-$(BUILD)/sancho.o:          $(BUILD)/input_output.o $(BUILD)/observables.o $(BUILD)/scf.o $(BUILD)/version.inc
+$(BUILD)/pade_obs.o:        $(BUILD)/scf.o $(BUILD)/observables.o $(BUILD)/pade_fit.o
+$(BUILD)/input_output.o:    $(BUILD)/input_parser.o $(BUILD)/scf.o $(BUILD)/pade_obs.o
+$(BUILD)/sancho.o:          $(BUILD)/input_output.o $(BUILD)/observables.o $(BUILD)/scf.o $(BUILD)/pade_obs.o $(BUILD)/version.inc
 
 # Helper programs
 tools: bin/stm_junction.x bin/dIdV.x
@@ -92,4 +93,4 @@ clean:
 	rm -rf $(BUILD) bin
 
 help:
-	@sed -n '2,16p' Makefile
+	@sed -n '2,15p' Makefile

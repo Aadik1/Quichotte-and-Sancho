@@ -17,6 +17,7 @@ module InputOutput
    use Hamiltonian, only: H
    use GreenFunctions, only: U_site, Ev, Eigenvec, coords, elements
    use SCF, only: alpha_mix, nhist, maxscf, tolf, continuation
+   use PadeObs, only: pade_search, pade_order, pade_xi_max, pade_n_xi
    implicit none
    private
    public :: read_input, setup_hubbard, xyz_input, write_hamiltonian_info, print_3matrix
@@ -60,6 +61,11 @@ contains
       call input_get('continuation', continuation, default=.true.)
       call input_get('restart', restart_unused, default=.false.)   !...old keys, not used
       call input_get('ver', ver_unused, default='')
+      !...Pade extrapolation of the current to the full U (src/pade_obs.f90)
+      call input_get('pade_search', pade_search, default=.false.)
+      call input_get('pade_order', pade_order, default=7)
+      call input_get('pade_xi_max', pade_xi_max, default=1.d0)
+      call input_get('pade_n_xi', pade_n_xi, default=20)
       call input_finish()
 
       !...derived quantities
@@ -86,13 +92,19 @@ contains
       if (Nsites .lt. 1) call complain('N_sites must be >= 1')
       if (order .lt. 0 .or. order .gt. 3) call complain('order must be 0, 1, 2 or 3')
       if (delta .le. 0.d0) call complain('delta (energy grid step) must be > 0')
-      if (delv .le. 0.d0) call complain('delv (voltage step) must be > 0')
-      if (Vf .lt. V) call complain('Vf must be >= V')
+      if (delv .eq. 0.d0) call complain('delv (voltage step) must not be 0')
+      if ((Vf - V)*delv .lt. 0.d0) call complain('delv must be > 0 for Vf > V and < 0 for Vf < V')
       if (T .le. 0.d0) call complain('T must be > 0')
       if (nhist .lt. 0) call complain('nhist must be >= 0')
       if (maxscf .lt. 1) call complain('maxscf must be >= 1')
       if (tolf .le. 0.d0) call complain('tolf must be > 0')
       if (GammaL_coupling .lt. 0.d0 .or. GammaR_coupling .lt. 0.d0) call complain('GammaL, GammaR must be >= 0')
+      if (pade_search) then
+         if (pade_xi_max .le. 0.d0 .or. pade_xi_max .gt. 1.d0) &
+            call complain('pade_search needs 0 < pade_xi_max <= 1')
+         if (pade_order .lt. 1) call complain('pade_order must be >= 1')
+         if (pade_n_xi .lt. 2) call complain('pade_n_xi must be >= 2 (Pade [1/1] needs 3 samples)')
+      end if
       if (bad) stop 1
 
    contains

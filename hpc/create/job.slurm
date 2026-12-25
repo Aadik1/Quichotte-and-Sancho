@@ -23,7 +23,7 @@
 #SBATCH --time=12:00:00
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=128
+#SBATCH --cpus-per-task=120
 #SBATCH --mem=0
 #SBATCH --output=%x.%j.out
 #SBATCH --export=NONE

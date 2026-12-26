@@ -1,0 +1,3 @@
+#  V   J_Pade(xi=1)   order k of [k/k]   flag (1 = every order has a pole)   J at the last converged xi   J of the run at full U   conv (1 = converged)
+ -4.00000000E-01  -1.116276753E-01   2   0  -1.142155250E-01  -1.101613983E-01   1
+  4.00000000E-01   1.045985435E-01   2   1   1.117062109E-01   1.046926651E-01   1
